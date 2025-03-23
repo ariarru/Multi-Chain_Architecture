@@ -21,19 +21,19 @@ module manage_documents::manage_documents_tests {
         let firstAllowed  : address = @0xA71C3;
         let other : address = @0xB0B;
         
+        //caso super base
+        let allowedList = manage_documents::identity::create_new_list(vector[@0xA71C3, @0xB0B]);
+
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
         //testo creazioned del documento
         test_scenario::next_tx(scenario, firstAllowed);
         {
-            //TODO:risistema tuttoooo
-            
-            let firstList : AllowedList =  manage_documents::identity::create_new_allowed_list(vector[firstAllowed]);
-            let firstListAddress = @firstList;
-            manage_documents::document::create_new_doc(test_scenario::ctx(scenario), &firstList, firstListAddress);
-            print(&b"Here all right, technically doc created")
-        }
+            manage_documents::document::create_new_doc(test_scenario::ctx(scenario), @allowedList, b"C.0001".to_string(), b"Primo test di base".to_string(), b"Popolare".to_string(), b"{}{}{}".to_string());
+        };
+        //drop dello scenario
+        test_scenario::end(scenario_val);
         
         
     }

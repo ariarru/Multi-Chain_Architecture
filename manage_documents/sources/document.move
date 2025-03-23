@@ -6,7 +6,55 @@
 #[allow(unused_variable)]
 module manage_documents::document{
     use std::string::{String};
-    use manage_documents::identity::{AllowedList};
+
+    //risorsa unica, contiene testo e riferimenti ad akomantoso, utile per versionamento
+    public struct Document has key, store{
+        id:UID,
+        version: u32,
+        identifier: String, //deve essere S.xxx o C.xxx
+        body: String,
+        source: String,
+        AKOMANTOSO_url: String,
+    }
+
+     //constructor
+    public fun create_new_doc(ctx: &mut TxContext, addressList: address, identificativo: String, corpo: String, fonte: String, urlAK: String) {      
+        let new_doc : Document = Document {
+            id: object::new(ctx),
+            version: 0,
+            identifier: identificativo, //forma "S.xxx" o "C.xxx"
+            body: corpo,
+            source: fonte,
+            AKOMANTOSO_url: urlAK,
+        };
+        transfer::public_transfer(new_doc, addressList);
+ 
+    }
+
+    //getter 
+    public(package) fun version(doc: &Document): u32{
+        doc.version
+    }
+
+    public(package) fun identificativo(doc: &Document) :String {
+        doc.identifier
+    }
+
+    public(package) fun body(doc: &Document): String{
+        doc.body
+    }
+
+    public fun url(doc: &Document): String{
+        doc.AKOMANTOSO_url
+    }
+
+    //setter
+    public fun increaseVersion(doc: &mut Document) {
+       doc.version = doc.version + 1;
+    }
+
+
+/*
 
     public enum Source has store{ //deve essere pubblica ma i suoi campi sono privati
         GOVERNO,
@@ -77,5 +125,7 @@ module manage_documents::document{
         //update auth?
 
     }
+
+    */
 
 }
