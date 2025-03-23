@@ -27,6 +27,8 @@ module manage_documents::manage_documents_tests {
         //testo creazioned del documento
         test_scenario::next_tx(scenario, firstAllowed);
         {
+            //TODO:risistema tuttoooo
+            
             let firstList : AllowedList =  manage_documents::identity::create_new_allowed_list(vector[firstAllowed]);
             let firstListAddress = @firstList;
             manage_documents::document::create_new_doc(test_scenario::ctx(scenario), &firstList, firstListAddress);

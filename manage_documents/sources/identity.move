@@ -3,6 +3,7 @@ module manage_documents::identity{
     use manage_documents::document::{Document};
     use std::string::{Self, String};
 
+//è tutto un casino
 
     const EInvalidGroup : u64 = 400;
 
