@@ -17,7 +17,7 @@ module manage_documents::document{
         AKOMANTOSO_url: String,
     }
 
-     //constructor
+    //constructor
     public fun create_new_doc(ctx: &mut TxContext, addressList: address, identificativo: String, corpo: String, fonte: String, urlAK: String) {      
         let new_doc : Document = Document {
             id: object::new(ctx),
@@ -29,6 +29,18 @@ module manage_documents::document{
         };
         transfer::public_transfer(new_doc, addressList);
  
+    }
+
+    public fun create_empty_doc(ctx: &mut TxContext) : Document{
+        let instance : Document = Document {
+            id: object::new(ctx),
+            version: 0,
+            identifier: b"C.xxx".to_string(),
+            body: b"this is an empty doc".to_string(),
+            source: b"Popolare".to_string(),
+            AKOMANTOSO_url: b"{}{}{}".to_string(),
+        };
+        return instance
     }
 
     //getter 

@@ -1,43 +1,75 @@
 
-#[allow(unused_field)]
+#[allow(lint(self_transfer), unused_use, unused_field)]
 module manage_documents::identity{
 
     use manage_documents::document::{Document};
-    //use std::string::{Self, String};
+    use std::string::{String};
+    use iota::transfer::{Receiving};
 
 
-    public struct Bundle has key, store{
+
+    ///NEW IDEA: creare un wrapper che contiene Document e Allowed List, 
+    /// nel ledger esiste solo il wrapper e per accedere al documento bisogna passare per il blocco
+    /// passando per il blocco osso anche gestire il check dell'allowed list -> risolvo problema per controllo accessi
+    public struct DocumentWrapper has key, store{
         id: UID,
         doc: Document,
-        accessList: AllowedList,
+        accessList: AllowedPeople,
     }
 
-    public struct AllowedList has store, drop { //drop ability probabilmente da rimuovere
+    public struct AllowedPeople has key, store { //la key ability è per renderlo un oggetto
+        id: UID,
         people : vector<address>,
     }
 
     //basic constructor 
-    public(package) fun create_new_list(ppl: vector<address>) : AllowedList {
-        let instance = AllowedList{people: ppl};
+    public(package) fun create_new_list(ctx: &mut TxContext, ppl: vector<address>) : AllowedPeople {
+        let instance = AllowedPeople{id: object::new(ctx), people: ppl};
         return instance
     }
 
+    public fun create_bundle(ctx: &mut TxContext, document: Document, people: vector<address>) {
+        let allowedList : AllowedPeople = create_new_list(ctx, people);
+        //così passo la proprietà del documento all'oggetto AllowedPeople
+        //transfer::public_transfer(document, allowedList.id.to_address());
+        
+        //daq qui scrivi quando il documento viene ricevuto -> allora crea bundle
+        
+        let instance : DocumentWrapper = DocumentWrapper {
+                    id: object::new(ctx),
+                    doc: document,
+                    accessList : allowedList, //maybe  change this
+        };    
+        transfer::share_object(instance)
+    }
+
+
+    /* receive function
+    // Implementation block for ParentObject
+    public fun receive_child(parent: &mut AllowedPeople, child: Receiving<Document>) {
+        let child_object = transfer::public_receive(&mut parent.id, child);
+    }
+        */
     //get
-    public fun people(list: &AllowedList): vector<address>{
+    public fun people(list: &AllowedPeople): vector<address>{
         list.people
     }
 
-    public fun getList(bundle: &mut Bundle): vector<address>{
+    public fun getList(bundle: &mut DocumentWrapper): vector<address>{
         bundle.accessList.people
     }
 
-    //check if person is within the allowed people list
-    public fun is_allowed(bundle: &mut Bundle, person: &address){
-        assert!(getList(bundle).contains(person))
-        //TODO: vedi se serve un return
+    public(package) fun get_doc_body(bundle: &DocumentWrapper) : String{
+        //inserire un altro controllo??
+        bundle.doc.body()
     }
 
-    public fun is_in(list: &AllowedList, person: &address) : bool {
+    //check if person is within the allowed people list
+    public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
+        getList(bundle).contains(person)
+    }
+
+    public fun is_in(list: &AllowedPeople, person: &address) : bool {
         list.people.contains(person)
     }
 
@@ -53,25 +85,25 @@ module manage_documents::identity{
         AssembleaSenato,
         EInvalidGroup {errorCode: u64}
     }
-    public struct AllowedList has store{
-        people : vector<address>, //questo dipende TUTTO da come viene creato AllowedList, da dove viene creato e modificato
+    public struct AllowedPeople has store{
+        people : vector<address>, //questo dipende TUTTO da come viene creato AllowedPeople, da dove viene creato e modificato
         group: Group, // ?? [o forse enum con Deputati, CommissioniCamera, AssembleaCamera, Senatori, CommissioniSenato, AssembleaSenato]
     }
 
-    public(package) fun create_new_allowed_list(ppl: vector<address>, from: String): AllowedList{
+    public(package) fun create_new_allowed_list(ppl: vector<address>, from: String): AllowedPeople{
 
-        let instance= AllowedList { people: ppl, doc: document};
+        let instance= AllowedPeople { people: ppl, doc: document};
         return instance
     }
 
 
     //get
-    public fun people(list: &AllowedList): vector<address>{
+    public fun people(list: &AllowedPeople): vector<address>{
         list.people
     }
 
     //check if person is within the allowed people list
-    public fun is_in(list: &AllowedList, person: &address){
+    public fun is_in(list: &AllowedPeople, person: &address){
         assert!(list.people.contains(person))
     }
 
