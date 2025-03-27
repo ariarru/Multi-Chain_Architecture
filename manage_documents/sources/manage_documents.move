@@ -26,7 +26,7 @@ module manage_documents::manage_documents {
 
     //think about capability pattern
 
-    //get access to the doc
+    //check access to the doc
     public fun request_access_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): bool{
         //check that the sender is allowed
         let sender = tx_context::sender(ctx);
@@ -36,15 +36,12 @@ module manage_documents::manage_documents {
         if(manage_documents::identity::is_allowed(docWrapper, &sender)){
             return true
         };
-        return false
-        
+        return false 
     }
 
+    //request access to document body
     public fun request_doc_body(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): String {
         let sender = tx_context::sender(ctx);
-
-        //CASO BASE con bundle
-        //controllo che il sender sia parte di una lista che ho detto io
         //Zero Trust Policy
         assert!(manage_documents::identity::is_allowed(docWrapper, &sender));
         
@@ -52,7 +49,16 @@ module manage_documents::manage_documents {
         manage_documents::identity::get_doc_body(docWrapper)    
     }
 
-    //to edit check if the sender is in AllowedList of the document
+    //request to obtain the document
+    public fun request_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): Document {
+        let sender = tx_context::sender(ctx);
+        //Zero Trust Policy
+        assert!(manage_documents::identity::is_allowed(docWrapper, &sender));
+        
+        //se tutto ok chiedo il body
+        manage_documents::identity::get_doc(docWrapper)    
+    }
+
 
     //to save check if the sender is in the allowed list of the document
     public fun save_edits(parent_doc: &mut Document, ctx: &mut TxContext, ){
