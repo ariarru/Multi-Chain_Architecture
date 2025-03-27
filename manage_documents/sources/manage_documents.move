@@ -5,7 +5,7 @@ module manage_documents::manage_documents {
 
     use std::string::{String};
     use manage_documents::document::{Document};
-    use manage_documents::identity::{AllowedPeople, DocumentWrapper}; 
+    use manage_documents::identity::{DocumentWrapper}; 
 
     const EAccessNotAllowed: u64 = 401;
 

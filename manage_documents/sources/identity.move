@@ -9,9 +9,6 @@ module manage_documents::identity{
 
     use manage_documents::document::{Document};
     use std::string::{String};
-    use iota::transfer::{Receiving};
-
-
 
     ///NEW IDEA: creare un wrapper che contiene Document e Allowed List, 
     /// nel ledger esiste solo il wrapper e per accedere al documento bisogna passare per il blocco
@@ -19,30 +16,17 @@ module manage_documents::identity{
     public struct DocumentWrapper has key, store{
         id: UID,
         doc: Document,
-        accessList: AllowedPeople,
-    }
-
-    public struct AllowedPeople has key, store { //la key ability è per renderlo un oggetto
-        id: UID,
-        people : vector<address>,
-    }
-
-    // Create a new instance of AllowedPoeple object
-    public(package) fun create_new_list(ctx: &mut TxContext, ppl: vector<address>) : AllowedPeople {
-        let instance = AllowedPeople{id: object::new(ctx), people: ppl};
-        return instance
+        accessList: vector<address>,
     }
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
     public fun create_bundle(ctx: &mut TxContext, document: Document, people: vector<address>) {
-        //crea lista di persone owner del documento
-        let allowedList : AllowedPeople = create_new_list(ctx, people);
         //crea l'oggetto che li contiene
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
                     doc: document,
-                    accessList : allowedList, 
+                    accessList : people, 
         };    
         //'pubblica' l'oggetto
         transfer::share_object(instance)
@@ -51,31 +35,20 @@ module manage_documents::identity{
 
    
     // == Getters ==
-    public fun people(list: &AllowedPeople): vector<address>{
-        list.people
-    }
-
-    public fun getList(bundle: &mut DocumentWrapper): vector<address>{
-        bundle.accessList.people
-    }
-
     public(package) fun get_doc_body(bundle: &DocumentWrapper) : String{
         //inserire un altro controllo??
         bundle.doc.body()
     }
 
-    public(package) fun get_doc(bundle: &DocumentWrapper) : &mut Document {
-       
+    public(package) fun get_doc(bundle: &DocumentWrapper) : Document {
+       //POTREI trasferire la proprietà del document alla lista degli indirrizi (che non ha un indirizzo)
+       bundle.doc
     }
 
     // == Functions ==
     //check if person is within the allowed people list
     public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
-        getList(bundle).contains(person)
-    }
-
-    public fun is_in(list: &AllowedPeople, person: &address) : bool {
-        list.people.contains(person)
+        bundle.accessList.contains(person)
     }
 
 
