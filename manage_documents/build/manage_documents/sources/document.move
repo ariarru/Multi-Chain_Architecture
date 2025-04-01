@@ -15,10 +15,11 @@ module manage_documents::document{
         body: String,
         source: String,
         AKOMANTOSO_url: String,
+        parent: Option<address>,
     }
 
     //constructor
-    public fun create_new_doc(ctx: &mut TxContext, addressList: address, identificativo: String, corpo: String, fonte: String, urlAK: String) {      
+    public fun create_new_doc(ctx: &mut TxContext, addressList: address, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<address>) {      
         let new_doc : Document = Document {
             id: object::new(ctx),
             version: 0,
@@ -26,6 +27,7 @@ module manage_documents::document{
             body: corpo,
             source: fonte,
             AKOMANTOSO_url: urlAK,
+            parent: p,
         };
         transfer::public_transfer(new_doc, addressList);
  
@@ -39,6 +41,7 @@ module manage_documents::document{
             body: b"this is an empty doc".to_string(),
             source: b"Popolare".to_string(),
             AKOMANTOSO_url: b"{}{}{}".to_string(),
+            parent: option::none<address>(), //empty address
         };
         return instance
     }

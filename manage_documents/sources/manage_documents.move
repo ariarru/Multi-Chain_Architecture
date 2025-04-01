@@ -9,11 +9,8 @@ module manage_documents::manage_documents {
 
     const EAccessNotAllowed: u64 = 401;
 
-    //otw
-    //public struct MANAGE_DOCUMENTS has drop {}
-
     //init
-    //fun init(otw: MANAGE_DOCUMENTS, ctx: &mut TxContext){
+    // Non ho bisogno del one time witness perchè ogni volta che viene pubblicato il package creo un nuovo documento ?
     fun init(ctx: &mut TxContext){
         let doc = manage_documents::document::create_empty_doc(ctx);
         //creo doc vuoto con indirizzi decisi da me
@@ -43,17 +40,17 @@ module manage_documents::manage_documents {
     public fun request_doc_body(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): String {
         let sender = tx_context::sender(ctx);
         //Zero Trust Policy
-        assert!(manage_documents::identity::is_allowed(docWrapper, &sender));
+        assert!(manage_documents::identity::is_allowed(docWrapper, &sender), EAccessNotAllowed);
         
         //se tutto ok chiedo il body
         manage_documents::identity::get_doc_body(docWrapper)    
     }
 
     //request to obtain the document
-    public fun request_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): Document {
+    public fun request_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): &Document {
         let sender = tx_context::sender(ctx);
         //Zero Trust Policy
-        assert!(manage_documents::identity::is_allowed(docWrapper, &sender));
+        assert!(manage_documents::identity::is_allowed(docWrapper, &sender), EAccessNotAllowed);
         
         //se tutto ok chiedo il body
         manage_documents::identity::get_doc(docWrapper)    
@@ -194,6 +191,90 @@ module manage_documents::manage_documents {
         test_scenario::end(scenario_val);
         
     }
+
+
+    #[test]
+    fun test_get_document() {
+        //utilizzo uno scenari per fare il mock del context
+        use iota::test_scenario;
+        use std::debug::{print};
+
+        //definisco indirizzi per simulare utenti
+        let admin  : address= @0xA151;
+        let firstAllowed  : address = @0xA71C3;
+        let other : address = @0xB0B;
+        
+        //caso super base
+
+        //definisco lo scenario
+        let mut scenario_val = test_scenario::begin(admin);
+        let scenario = &mut scenario_val;
+        //first transaction to emulate module initialization
+        {
+            init(test_scenario::ctx(scenario));
+        };
+        
+        
+        //test to request access
+        test_scenario::next_tx(scenario, firstAllowed);
+        {
+            //estraggo il wrapper
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            //richiedo di avere il doc
+            let result = request_doc(&mut wrapper, test_scenario::ctx(scenario));
+            print(&b"Richiesta di ottenere al doc con firstAllowed".to_string());
+            print(result);
+
+            //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper)
+        };
+        
+        //drop dello scenario
+        test_scenario::end(scenario_val);   
+    }
     
+
+     #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
+    fun test_get_document_fail() {
+        //utilizzo uno scenari per fare il mock del context
+        use iota::test_scenario;
+        use std::debug::{print};
+
+        //definisco indirizzi per simulare utenti
+        let admin  : address= @0xA151;
+        let firstAllowed  : address = @0xA71C3;
+        let other : address = @0xB0B;
+        let eve : address = @0xE6E;
+
+        //caso super base
+
+        //definisco lo scenario
+        let mut scenario_val = test_scenario::begin(admin);
+        let scenario = &mut scenario_val;
+        //first transaction to emulate module initialization
+        {
+            init(test_scenario::ctx(scenario));
+        };
+        
+        
+        //test to request access
+        test_scenario::next_tx(scenario, eve);
+        {
+            //estraggo il wrapper
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            //richiedo di avere il doc
+            let result = request_doc(&mut wrapper, test_scenario::ctx(scenario));
+            print(&b"Richiesta di ottenere al doc con Eve".to_string());
+            print(result);
+
+            //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper)
+
+            
+        };
+        
+        //drop dello scenario
+        test_scenario::end(scenario_val);
+    }
 }
 

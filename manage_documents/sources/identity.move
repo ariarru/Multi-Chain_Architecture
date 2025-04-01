@@ -10,9 +10,6 @@ module manage_documents::identity{
     use manage_documents::document::{Document};
     use std::string::{String};
 
-    ///NEW IDEA: creare un wrapper che contiene Document e Allowed List, 
-    /// nel ledger esiste solo il wrapper e per accedere al documento bisogna passare per il blocco
-    /// passando per il blocco osso anche gestire il check dell'allowed list -> risolvo problema per controllo accessi
     public struct DocumentWrapper has key, store{
         id: UID,
         doc: Document,
@@ -40,9 +37,9 @@ module manage_documents::identity{
         bundle.doc.body()
     }
 
-    public(package) fun get_doc(bundle: &DocumentWrapper) : Document {
-       //POTREI trasferire la proprietà del document alla lista degli indirrizi (che non ha un indirizzo)
-       bundle.doc
+    public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
+       //Per far si che il documento sia visibile da più persone ritorno solo la reference
+       &bundle.doc
     }
 
     // == Functions ==

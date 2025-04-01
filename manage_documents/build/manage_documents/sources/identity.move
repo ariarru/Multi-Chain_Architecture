@@ -1,76 +1,51 @@
 
+///potrei usare il borrow-reference paradigm
+///     use iota::borrow::{Referent, Borrow};
+///ma, ho davvero necessità di riportare l'oggetto?
+/// potrei permettere una copia del documento e ritornare quella -> ma è sicuro?
+
 #[allow(lint(self_transfer), unused_use, unused_field)]
 module manage_documents::identity{
 
     use manage_documents::document::{Document};
     use std::string::{String};
-    use iota::transfer::{Receiving};
 
-
-
-    ///NEW IDEA: creare un wrapper che contiene Document e Allowed List, 
-    /// nel ledger esiste solo il wrapper e per accedere al documento bisogna passare per il blocco
-    /// passando per il blocco osso anche gestire il check dell'allowed list -> risolvo problema per controllo accessi
     public struct DocumentWrapper has key, store{
         id: UID,
         doc: Document,
-        accessList: AllowedPeople,
+        accessList: vector<address>,
     }
 
-    public struct AllowedPeople has key, store { //la key ability è per renderlo un oggetto
-        id: UID,
-        people : vector<address>,
-    }
-
-    //basic constructor 
-    public(package) fun create_new_list(ctx: &mut TxContext, ppl: vector<address>) : AllowedPeople {
-        let instance = AllowedPeople{id: object::new(ctx), people: ppl};
-        return instance
-    }
-
+    // Create a new instance of a DocumentWrapper, given the 
+    // vector of the addresses allowed to interact with the document
     public fun create_bundle(ctx: &mut TxContext, document: Document, people: vector<address>) {
-        let allowedList : AllowedPeople = create_new_list(ctx, people);
-        //così passo la proprietà del documento all'oggetto AllowedPeople
-        //transfer::public_transfer(document, allowedList.id.to_address());
-        
-        //daq qui scrivi quando il documento viene ricevuto -> allora crea bundle
-        
+        //crea l'oggetto che li contiene
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
                     doc: document,
-                    accessList : allowedList, //maybe  change this
+                    accessList : people, 
         };    
+        //'pubblica' l'oggetto
         transfer::share_object(instance)
     }
 
 
-    /* receive function
-    // Implementation block for ParentObject
-    public fun receive_child(parent: &mut AllowedPeople, child: Receiving<Document>) {
-        let child_object = transfer::public_receive(&mut parent.id, child);
-    }
-        */
-    //get
-    public fun people(list: &AllowedPeople): vector<address>{
-        list.people
-    }
-
-    public fun getList(bundle: &mut DocumentWrapper): vector<address>{
-        bundle.accessList.people
-    }
-
+   
+    // == Getters ==
     public(package) fun get_doc_body(bundle: &DocumentWrapper) : String{
         //inserire un altro controllo??
         bundle.doc.body()
     }
 
-    //check if person is within the allowed people list
-    public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
-        getList(bundle).contains(person)
+    public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
+       //Per far si che il documento sia visibile da più persone ritorno solo la reference
+       &bundle.doc
     }
 
-    public fun is_in(list: &AllowedPeople, person: &address) : bool {
-        list.people.contains(person)
+    // == Functions ==
+    //check if person is within the allowed people list
+    public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
+        bundle.accessList.contains(person)
     }
 
 
