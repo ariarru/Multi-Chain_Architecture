@@ -6,7 +6,91 @@
 #[allow(unused_variable)]
 module manage_documents::document{
     use std::string::{String};
-    use manage_documents::identity::{AllowedList};
+
+    //risorsa unica, contiene testo e riferimenti ad akomantoso, utile per versionamento
+    public struct Document has key, store{
+        id:UID,
+        version: u32,
+        //insert field childern : u32 as counter??
+        identifier: String, //deve essere S.xxx o C.xxx
+        body: String,
+        source: String,
+        AKOMANTOSO_url: String,
+        parent: Option<address>,
+    }
+
+    // === Constructors ===
+    public(package) fun create_new_doc(ctx: &mut TxContext, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<address>) : Document {      
+        Document {
+            id: object::new(ctx),
+            version: 0,
+            identifier: identificativo, //forma "S.xxx" o "C.xxx"
+            body: corpo,
+            source: fonte,
+            AKOMANTOSO_url: urlAK,
+            parent: p,
+        }
+    }
+
+    public(package) fun create_empty_doc(ctx: &mut TxContext) : Document{
+        let instance : Document = Document {
+            id: object::new(ctx),
+            version: 0,
+            identifier: b"C.xxx".to_string(),
+            body: b"this is an empty doc".to_string(),
+            source: b"Popolare".to_string(),
+            AKOMANTOSO_url: b"{}{}{}".to_string(),
+            parent: option::none<address>(), //empty address
+        };
+        return instance
+    }
+
+    /*
+    il nuovo doc si basa sul doc vecchio 
+        -> new_id = new id
+        -> new_version = old.increaseVersion() -> problemi con il Tangle di iota eheh
+        -> new_identificativo = old.identificativo ???
+        -> new_body = get from input
+        -> new_source = old.source
+        -> new_url = get from input ?? AKOMANTOSO url possono essere usati per versionamento dei documenti, ma non so se vogliamo crearne uno nuovo
+        -> new_parent = old.id -> in questo modo possono esistere più nuove versioni grazie al Tangle di IOTA
+    */
+    public(package) fun create_new_version(ctx: &mut TxContext, old: &Document, new_body: String, new_url: String) : Document{
+        Document {
+            id: object::new(ctx),
+            version: old.version +1,
+            identifier: old.identifier,
+            body: new_body,
+            source: old.source,
+            AKOMANTOSO_url: new_url,
+            parent: option::some(object::uid_to_address(&old.id)),
+        }
+    }
+
+    // === Getter  ===
+    public(package) fun version(doc: &Document): u32{
+        doc.version
+    }
+
+    public(package) fun identificativo(doc: &Document) :String {
+        doc.identifier
+    }
+
+    public(package) fun body(doc: &Document): String{
+        doc.body
+    }
+
+    public fun url(doc: &Document): String{
+        doc.AKOMANTOSO_url
+    }
+
+    //=== Setter ===
+    public fun increaseVersion(doc: &mut Document) {
+       doc.version = doc.version + 1;
+    }
+
+
+/*
 
     public enum Source has store{ //deve essere pubblica ma i suoi campi sono privati
         GOVERNO,
@@ -77,5 +161,7 @@ module manage_documents::document{
         //update auth?
 
     }
+
+    */
 
 }
