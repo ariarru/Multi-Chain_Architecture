@@ -253,8 +253,9 @@ module manage_documents::manage_documents {
             test_scenario::return_shared(wrapper);
         };
 
-        //test to save new doc
-        test_scenario::next_tx(scenario, firstAllowed);
+        //test to see the new doc
+        test_scenario::next_epoch(scenario, firstAllowed);
+        test_scenario::next_tx(scenario, other);
         {
             print(&b"Seconda richiesta all'oggetto".to_string());
             //estraggo il wrapper
@@ -271,8 +272,8 @@ module manage_documents::manage_documents {
     }
     
 
-     #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
-    fun test_get_document_fail() {
+    #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
+    fun test_get_document_fail() { 
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
@@ -301,7 +302,7 @@ module manage_documents::manage_documents {
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
             //richiedo di avere il doc
             let result = request_doc(&mut wrapper, test_scenario::ctx(scenario));
-            print(&b"Richiesta di ottenere al doc con Eve".to_string());
+            print(&b"Richiesta di ottenere al doc con Eve".to_string()); //it doesnt print anything because it aborts
             print(result);
 
             //return l'oggetto estratto alla object pool

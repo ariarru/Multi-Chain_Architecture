@@ -16,6 +16,8 @@ module manage_documents::identity{
         accessList: vector<address>,
     }
 
+    
+
     /// se l'oggetto è pubblico dentro una blockchain privata, è veramente pubblico?
     /// inoltre, se faccio transfer, a chi lo trasferisco? dovrei implementare delle identità
     /// recuperare lavoro di mirko?

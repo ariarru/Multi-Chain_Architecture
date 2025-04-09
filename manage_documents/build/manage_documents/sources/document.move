@@ -56,7 +56,7 @@ module manage_documents::document{
         -> new_parent = old.id -> in questo modo possono esistere più nuove versioni grazie al Tangle di IOTA
     */
     public(package) fun create_new_version(ctx: &mut TxContext, old: &Document, new_body: String, new_url: String) : Document{
-        Document {
+        return Document {
             id: object::new(ctx),
             version: old.version +1,
             identifier: old.identifier,

@@ -13,13 +13,14 @@ module manage_documents::manage_documents {
     // mi serve solo per fase di testing
     //TODO: sostituire con l'effettiva funzione
     fun init(ctx: &mut TxContext){
+        let idAlice = manage_documents::identity::create_new_identity(ctx, b"Alice".to_string());
+        let idBob = manage_documents::identity::create_new_identity(ctx, b"Bob".to_string());
         let doc = manage_documents::document::create_empty_doc(ctx);
         //creo doc vuoto con indirizzi decisi da me
         manage_documents::identity::create_bundle(
         ctx,
         doc, 
-        vector[@0xA71C3, @0xB0B]);
-        
+        vector[manage_documents::identity::get_identity_address(&idAlice), manage_documents::identity::get_identity_address(&idBob)]);
     }
 
     //think about capability pattern
@@ -253,9 +254,9 @@ module manage_documents::manage_documents {
             test_scenario::return_shared(wrapper);
         };
 
-        //ACTUALLY this third part of the test doesn't work because the wrapper is not shared anymore
-        //test to save new doc
-        test_scenario::next_tx(scenario, firstAllowed);
+        //test to see the new doc
+        test_scenario::next_epoch(scenario, firstAllowed);
+        test_scenario::next_tx(scenario, other);
         {
             print(&b"Seconda richiesta all'oggetto".to_string());
             //estraggo il wrapper

@@ -16,6 +16,16 @@ module manage_documents::identity{
         accessList: vector<address>,
     }
 
+    ///BASE CONTRUCTION
+    /// it is an object -> don't know when to create it for now
+    /// SINGLE identity, for the institution or for a person??
+    public struct Identity has key, store{
+        id: UID,
+        institution: String,
+        //token: String, 
+    }
+
+
     /// se l'oggetto è pubblico dentro una blockchain privata, è veramente pubblico?
     /// inoltre, se faccio transfer, a chi lo trasferisco? dovrei implementare delle identità
     /// recuperare lavoro di mirko?
@@ -33,6 +43,10 @@ module manage_documents::identity{
         
     }
 
+    public fun create_new_identity(ctx: &mut TxContext, inst: String) : Identity {
+        return Identity { id: object::new(ctx), institution : inst}
+    }
+
 
    
     // == Getters ==
@@ -46,14 +60,27 @@ module manage_documents::identity{
        &bundle.doc
     }
 
-    public(package) fun get_list(bundle: &DocumentWrapper): vector<address>{
+    public(package) fun get_list(bundle: &DocumentWrapper) : vector<address>{
         bundle.accessList
+    }
+
+    public(package) fun get_identity_address(identity : &Identity): address{
+        identity.id.to_address()
     }
 
     // == Functions ==
     //check if person is within the allowed people list
     public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
         bundle.accessList.contains(person)
+        /*let i=0;
+        let lenght = bundle.accessList.length();
+        while(i < lenght) {
+            let singleId =  bundle.accessList.borrow(i);
+            if (singleId.id.to_address() == person) {
+                return true
+            }
+        };
+        return false*/
     }
 
 
