@@ -11,6 +11,7 @@ module manage_documents::document{
     public struct Document has key, store{
         id:UID,
         version: u32,
+        //insert field childern : u32 as counter??
         identifier: String, //deve essere S.xxx o C.xxx
         body: String,
         source: String,
@@ -18,9 +19,9 @@ module manage_documents::document{
         parent: Option<address>,
     }
 
-    //constructor
-    public fun create_new_doc(ctx: &mut TxContext, addressList: address, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<address>) {      
-        let new_doc : Document = Document {
+    // === Constructors ===
+    public(package) fun create_new_doc(ctx: &mut TxContext, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<address>) : Document {      
+        Document {
             id: object::new(ctx),
             version: 0,
             identifier: identificativo, //forma "S.xxx" o "C.xxx"
@@ -28,12 +29,10 @@ module manage_documents::document{
             source: fonte,
             AKOMANTOSO_url: urlAK,
             parent: p,
-        };
-        transfer::public_transfer(new_doc, addressList);
- 
+        }
     }
 
-    public fun create_empty_doc(ctx: &mut TxContext) : Document{
+    public(package) fun create_empty_doc(ctx: &mut TxContext) : Document{
         let instance : Document = Document {
             id: object::new(ctx),
             version: 0,
@@ -46,7 +45,29 @@ module manage_documents::document{
         return instance
     }
 
-    //getter 
+    /*
+    il nuovo doc si basa sul doc vecchio 
+        -> new_id = new id
+        -> new_version = old.increaseVersion() -> problemi con il Tangle di iota eheh
+        -> new_identificativo = old.identificativo ???
+        -> new_body = get from input
+        -> new_source = old.source
+        -> new_url = get from input ?? AKOMANTOSO url possono essere usati per versionamento dei documenti, ma non so se vogliamo crearne uno nuovo
+        -> new_parent = old.id -> in questo modo possono esistere più nuove versioni grazie al Tangle di IOTA
+    */
+    public(package) fun create_new_version(ctx: &mut TxContext, old: &Document, new_body: String, new_url: String) : Document{
+        Document {
+            id: object::new(ctx),
+            version: old.version +1,
+            identifier: old.identifier,
+            body: new_body,
+            source: old.source,
+            AKOMANTOSO_url: new_url,
+            parent: option::some(object::uid_to_address(&old.id)),
+        }
+    }
+
+    // === Getter  ===
     public(package) fun version(doc: &Document): u32{
         doc.version
     }
@@ -63,7 +84,7 @@ module manage_documents::document{
         doc.AKOMANTOSO_url
     }
 
-    //setter
+    //=== Setter ===
     public fun increaseVersion(doc: &mut Document) {
        doc.version = doc.version + 1;
     }

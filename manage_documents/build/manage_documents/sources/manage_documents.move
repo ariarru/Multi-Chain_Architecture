@@ -9,8 +9,9 @@ module manage_documents::manage_documents {
 
     const EAccessNotAllowed: u64 = 401;
 
-    //init
-    // Non ho bisogno del one time witness perchè ogni volta che viene pubblicato il package creo un nuovo documento ?
+    //init -> eseguita ogni volta che pubblico un pacchetto
+    // mi serve solo per fase di testing
+    //TODO: sostituire con l'effettiva funzione
     fun init(ctx: &mut TxContext){
         let doc = manage_documents::document::create_empty_doc(ctx);
         //creo doc vuoto con indirizzi decisi da me
@@ -57,25 +58,37 @@ module manage_documents::manage_documents {
     }
 
 
-    //to save check if the sender is in the allowed list of the document
-    public fun save_edits(parent_doc: &mut Document, ctx: &mut TxContext, ){
+    // Save the new version of the document, within the same iter
+    // Therefore the people allowed are the same
+    /// new body e new url sono owned completely by the function
+    public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, new_body: String, new_url: String) { 
         //prendo colui che vuole invocare il metodo
-        let author = tx_context::sender(ctx);
+        let sender = tx_context::sender(ctx);
 
-        //CASO SUPER BASE
-        //controllo che il sender sia parte di una lista che creo qui e ora     
-        
-        //controllo che sia autorizzato
         //Zero Trust Policy
-        //assert!(manage_documents::identity::is_in(&allowedList, &author));
+        assert!(manage_documents::identity::is_allowed(parent_doc, &sender), EAccessNotAllowed);
+        //get ref old version
+        let old_doc = parent_doc.get_doc();
 
-        //se tutto ok allora ?     
-        //accetto le modifiche??
-        //che succ??, da dove prendo le modifiche? child_doc??? mi faccio passare due documenti?
-        //dovrei creare nuovo doc con author quello nuovo?
-        
+        let new_doc = manage_documents::document::create_new_version(ctx, old_doc, new_body, new_url);    
+        //se tutto ok allora creo nuovo wrapper
+        manage_documents::identity::create_bundle(
+        ctx,
+        new_doc, 
+        parent_doc.get_list());
+ 
     }
 
+    /* Allora, per fare nuovo wrpper mi serve il nuovo doc,
+    il nuovo doc si basa sul doc vecchio 
+        -> new_id = new id
+        -> new_version = old.increaseVersion() -> problemi con il Tangle di iota eheh
+        -> new_identificativo = old.identificativo ???
+        -> new_body = get from input
+        -> new_source = old.source
+        -> new_url = get from input ?? AKOMANTOSO url possono essere usati per versionamento dei documenti, ma non so se vogliamo crearne uno nuovo
+        -> new_parent = old.id -> in questo modo possono esistere più nuove versioni grazie al Tangle di IOTA
+    */
 
 
 
@@ -228,6 +241,30 @@ module manage_documents::manage_documents {
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
         };
+
+        //test to save new doc
+        test_scenario::next_tx(scenario, firstAllowed);
+        {
+            //estraggo il wrapper
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            //richiedo di avere il doc
+            save_new_version(&mut wrapper, test_scenario::ctx(scenario), b"this is my new body".to_string(), b"{new}{date}{url}".to_string());
+            //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper);
+        };
+
+        //test to save new doc
+        test_scenario::next_tx(scenario, firstAllowed);
+        {
+            print(&b"Seconda richiesta all'oggetto".to_string());
+            //estraggo il wrapper
+            let mut wrapper2 = test_scenario::take_shared<DocumentWrapper>(scenario);
+            //richiedo di avere il doc
+            let result = request_doc(&mut wrapper2, test_scenario::ctx(scenario));
+            print(result);
+            //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper2);
+        };
         
         //drop dello scenario
         test_scenario::end(scenario_val);   
@@ -269,8 +306,6 @@ module manage_documents::manage_documents {
 
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
-
-            
         };
         
         //drop dello scenario

@@ -16,6 +16,9 @@ module manage_documents::identity{
         accessList: vector<address>,
     }
 
+    /// se l'oggetto è pubblico dentro una blockchain privata, è veramente pubblico?
+    /// inoltre, se faccio transfer, a chi lo trasferisco? dovrei implementare delle identità
+    /// recuperare lavoro di mirko?
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
     public fun create_bundle(ctx: &mut TxContext, document: Document, people: vector<address>) {
@@ -26,7 +29,8 @@ module manage_documents::identity{
                     accessList : people, 
         };    
         //'pubblica' l'oggetto
-        transfer::share_object(instance)
+        transfer::share_object(instance) //THIS CANNOT EXISTS, perchè se diventa pubblica tutti lo vedono
+        
     }
 
 
@@ -40,6 +44,10 @@ module manage_documents::identity{
     public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
        //Per far si che il documento sia visibile da più persone ritorno solo la reference
        &bundle.doc
+    }
+
+    public(package) fun get_list(bundle: &DocumentWrapper): vector<address>{
+        bundle.accessList
     }
 
     // == Functions ==
