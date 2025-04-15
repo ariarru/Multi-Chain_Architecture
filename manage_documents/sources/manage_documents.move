@@ -1,10 +1,11 @@
 
 /// Module: manage_documents
+/// Lettura e salvataggio delle nuove versioni del DDL (contenuto del dpcument wrapper)
 #[allow(unused_use, unused_variable, unused_const)]
 module manage_documents::manage_documents {
 
     use std::string::{String};
-    use manage_documents::document::{VisibleDoc};
+    use manage_documents::ddl::{VisibleDoc};
     use manage_documents::bundle::{DocumentWrapper}; 
     use intelligible_identity::intelligible_identity::{Identity};
 
@@ -16,7 +17,7 @@ module manage_documents::manage_documents {
     //TODO: sostituire con l'effettiva funzione
     fun init(ctx: &mut TxContext){
      
-        let doc = manage_documents::document::new_empty_doc(ctx);
+        let doc = manage_documents::ddl::new_empty_doc(ctx);
         //creo doc vuoto con indirizzi decisi da me
         manage_documents::bundle::new_bundle(
         ctx,
@@ -41,7 +42,6 @@ module manage_documents::manage_documents {
     }
 
     //request to obtain the document
-    //TODO: implement a sort of Doc to string per itornare solo alcune informazioni e non tutte
     public fun request_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): VisibleDoc {
         let sender = tx_context::sender(ctx);
         //Zero Trust Policy
@@ -63,7 +63,7 @@ module manage_documents::manage_documents {
         //get ref old version
         let old_doc = parent_doc.get_doc();
 
-        let new_doc = manage_documents::document::new_version(ctx, old_doc, new_body, new_url);    
+        let new_doc = manage_documents::ddl::new_version(ctx, old_doc, new_body, new_url);    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
         ctx,
@@ -176,7 +176,7 @@ module manage_documents::manage_documents {
         let scenario = &mut scenario_val;
         //first transaction to emulate module initialization
         {
-            init(test_scenario::ctx(scenario), allowed_people:);
+            init(test_scenario::ctx(scenario));
         };
         
         let first_allowed  : Identity = intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());

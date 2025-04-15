@@ -2,8 +2,7 @@
 #[test_only]
 #[allow(unused_use, unused_variable)]
 module manage_documents::manage_documents_tests {
-    // uncomment this line to import the module
-    use manage_documents::document::{Document};
+    use manage_documents::ddl::{Document};
     use std::debug::{print};
 
     const ENotImplemented: u64 = 0;
@@ -17,4 +16,5 @@ module manage_documents::manage_documents_tests {
     fun test_manage_documents_fail() {
         abort ENotImplemented
     }
+    
 }
