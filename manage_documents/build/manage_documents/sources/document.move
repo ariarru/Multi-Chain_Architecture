@@ -6,6 +6,7 @@
 #[allow(unused_variable)]
 module manage_documents::document{
     use std::string::{String};
+    use std::hash;
 
     //risorsa unica, contiene testo e riferimenti ad akomantoso, utile per versionamento
     public struct Document has key, store{
@@ -16,12 +17,24 @@ module manage_documents::document{
         body: String,
         source: String,
         AKOMANTOSO_url: String,
-        parent: Option<address>,
+        parent: Option<vector<u8>>,
+    }
+
+    //Ciò del documento che può essere restituito a chi lo vuol vedere
+    public struct VisibleDoc has copy, drop{
+       // address: address,           //indirizzo del doc
+        identifier: String,         //identificativo del DDL
+        parent: vector<u8>,      //riferimento al genitore
+        body: String,               //corpo
+        source: String,             //fonte, ovvero parte che l'ha proposto
+        AKOMANTOSO_url: String,     //url riferimento
+       // version: u32,             //versione del doc?
+
     }
 
     // === Constructors ===
-    public(package) fun create_new_doc(ctx: &mut TxContext, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<address>) : Document {      
-        Document {
+    public(package) fun new_doc(ctx: &mut TxContext, identificativo: String, corpo: String, fonte: String, urlAK: String, p: Option<vector<u8>>) : Document {      
+        return Document {
             id: object::new(ctx),
             version: 0,
             identifier: identificativo, //forma "S.xxx" o "C.xxx"
@@ -32,7 +45,7 @@ module manage_documents::document{
         }
     }
 
-    public(package) fun create_empty_doc(ctx: &mut TxContext) : Document{
+    public(package) fun new_empty_doc(ctx: &mut TxContext) : Document{
         let instance : Document = Document {
             id: object::new(ctx),
             version: 0,
@@ -40,7 +53,7 @@ module manage_documents::document{
             body: b"this is an empty doc".to_string(),
             source: b"Popolare".to_string(),
             AKOMANTOSO_url: b"{}{}{}".to_string(),
-            parent: option::none<address>(), //empty address
+            parent: option::none<vector<u8>>(), //empty address
         };
         return instance
     }
@@ -55,7 +68,7 @@ module manage_documents::document{
         -> new_url = get from input ?? AKOMANTOSO url possono essere usati per versionamento dei documenti, ma non so se vogliamo crearne uno nuovo
         -> new_parent = old.id -> in questo modo possono esistere più nuove versioni grazie al Tangle di IOTA
     */
-    public(package) fun create_new_version(ctx: &mut TxContext, old: &Document, new_body: String, new_url: String) : Document{
+    public(package) fun new_version(ctx: &mut TxContext, old: &Document, new_body: String, new_url: String) : Document{
         return Document {
             id: object::new(ctx),
             version: old.version +1,
@@ -63,16 +76,17 @@ module manage_documents::document{
             body: new_body,
             source: old.source,
             AKOMANTOSO_url: new_url,
-            parent: option::some(object::uid_to_address(&old.id)),
+            parent: option::some(hash::sha3_256(old.id.to_bytes()))
+            //parent: option::some(object::uid_to_address(&old.id)),
         }
     }
 
-    // === Getter  ===
+    // === Getters  ===
     public(package) fun version(doc: &Document): u32{
         doc.version
     }
 
-    public(package) fun identificativo(doc: &Document) :String {
+    public(package) fun identifier(doc: &Document): String {
         doc.identifier
     }
 
@@ -84,7 +98,18 @@ module manage_documents::document{
         doc.AKOMANTOSO_url
     }
 
-    //=== Setter ===
+    public(package) fun to_visible(doc: &Document): VisibleDoc{
+        return VisibleDoc {
+            //address : doc.id.to_address(),
+            identifier : doc.identifier,
+            parent: doc.parent.get_with_default(vector[]),
+            body: doc.body,
+            source: doc.source,
+            AKOMANTOSO_url: doc.url(),
+        }
+    }
+
+    //=== Setters ===
     public fun increaseVersion(doc: &mut Document) {
        doc.version = doc.version + 1;
     }

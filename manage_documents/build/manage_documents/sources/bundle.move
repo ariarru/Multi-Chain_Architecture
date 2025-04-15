@@ -5,25 +5,25 @@
 /// potrei permettere una copia del documento e ritornare quella -> ma è sicuro?
 
 #[allow(lint(self_transfer), unused_use, unused_field)]
-module manage_documents::identity{
+module manage_documents::bundle{
 
-    use manage_documents::document::{Document};
+    use manage_documents::document::{Document, VisibleDoc};
+    use intelligible_identity::intelligible_identity::{Identity};
     use std::string::{String};
 
-    public struct DocumentWrapper has key, store{
+    public struct DocumentWrapper has key{
         id: UID,
         doc: Document,
-        accessList: vector<address>,
+        accessList: vector<Identity>,
     }
 
-    
 
     /// se l'oggetto è pubblico dentro una blockchain privata, è veramente pubblico?
     /// inoltre, se faccio transfer, a chi lo trasferisco? dovrei implementare delle identità
     /// recuperare lavoro di mirko?
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun create_bundle(ctx: &mut TxContext, document: Document, people: vector<address>) {
+    public fun new_bundle(ctx: &mut TxContext, document: Document, people: vector<Identity>) {
         //crea l'oggetto che li contiene
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
@@ -35,27 +35,40 @@ module manage_documents::identity{
         
     }
 
-
    
     // == Getters ==
-    public(package) fun get_doc_body(bundle: &DocumentWrapper) : String{
+    public(package) fun get_doc_body(bundle: &DocumentWrapper) : String {
         //inserire un altro controllo??
         bundle.doc.body()
     }
-
+    
     public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
-       //Per far si che il documento sia visibile da più persone ritorno solo la reference
        &bundle.doc
     }
 
-    public(package) fun get_list(bundle: &DocumentWrapper): vector<address>{
-        bundle.accessList
+    public(package) fun get_visible(bundle: &DocumentWrapper) : VisibleDoc {
+       manage_documents::document::to_visible(&bundle.doc)
+       //Non posso ritornare la reference ma tutto il valore altrimenti il valore morirebbe qui
     }
 
+    
+/*
+    public(package) fun get_list(bundle: &DocumentWrapper) : vector<Identity>{
+        bundle.accessList
+    }
+*/
     // == Functions ==
     //check if person is within the allowed people list
     public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
-        bundle.accessList.contains(person)
+        let i=0;
+        let lenght = bundle.accessList.length();
+        while(i < lenght) {
+            let singleId =  bundle.accessList.borrow(i);
+            if (singleId.get_address() == person) {
+                return true
+            }
+        };
+        return false
     }
 
 
