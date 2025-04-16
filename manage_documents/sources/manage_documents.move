@@ -1,6 +1,6 @@
 
 /// Module: manage_documents
-/// Lettura e salvataggio delle nuove versioni del DDL (contenuto del dpcument wrapper)
+/// Lettura e salvataggio delle nuove versioni del DDL (contenuto del document wrapper)
 #[allow(unused_use, unused_variable, unused_const)]
 module manage_documents::manage_documents {
 
@@ -47,7 +47,7 @@ module manage_documents::manage_documents {
         //Zero Trust Policy
         assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
         
-        //se tutto ok chiedo il body
+        //se tutto ok chiedo il documento
         manage_documents::bundle::get_visible(docWrapper)    
     }
 

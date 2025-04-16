@@ -22,9 +22,9 @@ module manage_documents::ddl{
 
     //Ciò del documento che può essere restituito a chi lo vuol vedere
     public struct VisibleDoc has copy, drop{
-       // address: address,           //indirizzo del doc
+       // address: address,         //indirizzo del doc
         identifier: String,         //identificativo del DDL
-        parent: vector<u8>,      //riferimento al genitore
+        parent: vector<u8>,         //riferimento al genitore
         body: String,               //corpo
         source: String,             //fonte, ovvero parte che l'ha proposto
         AKOMANTOSO_url: String,     //url riferimento
@@ -98,7 +98,7 @@ module manage_documents::ddl{
         doc.AKOMANTOSO_url
     }
 
-    public(package) fun to_visible(doc: &Document): VisibleDoc{
+    public fun to_visible(doc: &Document): VisibleDoc{
         return VisibleDoc {
             //address : doc.id.to_address(),
             identifier : doc.identifier,
