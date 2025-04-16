@@ -12,9 +12,8 @@ module manage_documents::manage_documents {
 
     const EAccessNotAllowed: u64 = 401;
 
-    //init -> eseguita ogni volta che pubblico un pacchetto
     // mi serve solo per fase di testing
-    //TODO: sostituire con l'effettiva funzione
+    //TODO: sostituire con l'effettiva funzione per creazione di un nuovo doc
     fun init(ctx: &mut TxContext){
      
         let doc = manage_documents::ddl::new_empty_doc(ctx);
@@ -25,7 +24,6 @@ module manage_documents::manage_documents {
         vector[]);
     }
 
-    //think about capability pattern
 
     // ==== Getters - Request access =========
     //check access to the doc

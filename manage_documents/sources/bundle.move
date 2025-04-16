@@ -1,9 +1,4 @@
 
-///potrei usare il borrow-reference paradigm
-///     use iota::borrow::{Referent, Borrow};
-///ma, ho davvero necessità di riportare l'oggetto?
-/// potrei permettere una copia del documento e ritornare quella -> ma è sicuro?
-
 #[allow(lint(self_transfer), unused_use, unused_field)]
 module manage_documents::bundle{
 
