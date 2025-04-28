@@ -1,18 +1,21 @@
-/*
+
 #[test_only]
-module intelligible_identity::intelligible_identity_tests;
-// uncomment this line to import the module
-// use intelligible_identity::intelligible_identity;
+#[allow(unused_use)]
+module intelligible_identity::intelligible_identity_tests{
+    // uncomment this line to import the module
+    use intelligible_identity::did_move;
+    use std::string::{String};
 
-const ENotImplemented: u64 = 0;
 
-#[test]
-fun test_intelligible_identity() {
-    // pass
+    #[test]
+    fun test_intelligible_identity() {
+        intelligible_identity::did_move::check(
+            b"did:iota:0x23748294y2940913".to_string());
+    }
+
+    #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongAddressNotDID)]
+    fun test_intelligible_identity_fail() {
+        intelligible_identity::did_move::check(
+            b"did:pi:0x23748294:2940913".to_string());
+    }
 }
-
-#[test, expected_failure(abort_code = ::intelligible_identity::intelligible_identity_tests::ENotImplemented)]
-fun test_intelligible_identity_fail() {
-    abort ENotImplemented
-}
-*/
