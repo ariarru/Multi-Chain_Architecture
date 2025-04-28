@@ -18,11 +18,12 @@ module intelligible_identity::intelligible_identity{
     }
 
     //=== Contructors ===
-    public fun new(ctx: &mut TxContext, institution_name: String) : Identity{
-        return Identity{
+    public fun new(ctx: &mut TxContext, institution_name: String) {
+        let instance = Identity{
             id: object::new(ctx),
             institution: institution_name,
-        }
+        };
+        transfer::public_share_object(instance);
     }
 
     

@@ -32,7 +32,23 @@ module utils::utils{
         return results_token
     }
 
-
+    //check all characters are lowercase
+    public fun check_lowercase(str: String) : bool{
+        let mut judgment = true;
+        //prendi tutti i bytes
+        let bytes: &vector<u8> = str.as_bytes();
+        //cicla per ogni byte
+        let mut i = 0;
+        let max = bytes.length();
+        //controlla che sia tra 97 e 122 ascii
+        while(i < max) {
+            if(bytes[i] >= 97 && bytes[i]<=122 || bytes[i] >= 30 && bytes[i]<=39){} else {
+                judgment = false;
+            };
+            i =  i + 1;
+        };
+        judgment
+    }
   
 }
 

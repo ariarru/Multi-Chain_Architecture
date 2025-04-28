@@ -13,9 +13,27 @@ module intelligible_identity::intelligible_identity_tests{
             b"did:iota:0x23748294y2940913".to_string());
     }
 
+    #[test]
+    fun test_intelligible_identity_new() {
+        intelligible_identity::did_move::new(b"did:iota:iota chain id:0x23748294y2940913".to_string());
+    }
+
     #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongAddressNotDID)]
-    fun test_intelligible_identity_fail() {
+    fun test_intelligible_identity_fail_not_iota() {
         intelligible_identity::did_move::check(
             b"did:pi:0x23748294:2940913".to_string());
     }
+
+    #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongAddressNotDID)]
+    fun test_intelligible_identity_fail_uppercase() {
+        intelligible_identity::did_move::check(
+            b"did:IOTA:0x23748294:2940913".to_string());
+    }
+
+    #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongAddressNotDID)]
+    fun test_intelligible_identity_fail_other() {
+        intelligible_identity::did_move::check(
+            b"did:pi:0x23748294:2940913".to_string());
+    }
+
 }
