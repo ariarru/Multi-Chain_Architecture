@@ -25,8 +25,20 @@ module intelligible_identity::did_move{
         metadata: String,
     }
 
+    public struct DIDDocument has store, drop{ // defined following: https://docs.iota.org/references/iota-identity/iota-did-method-spec#anatomy-of-the-encoded-did-document
+        document_type: vector<u8>, //ByteArray[3]
+        version: u8,
+        encoding: u8,
+        payload: Payload, //in realtà questo contiene: doc [contiene id (come did:0:0), verification method e authentication] e meta[contiene created updated]
+    }
+
+    public struct Payload has store, drop{
+        doc: String,
+        meta: String,
+    }
+
     //=== Constructor ====
-    public fun new(did_address : String) : DIDaddress{
+    public fun new_from_address(did_address : String) : DIDaddress{
         let parts = check_and_get(did_address);
         let instance : DIDaddress;
         if(parts.length() > 2) {
@@ -48,12 +60,24 @@ module intelligible_identity::did_move{
         instance 
     }
 
-    public fun new_empty() : DIDaddress{
+    public fun new_address_empty() : DIDaddress{
         DIDaddress {
             iota_did: b"did:iota".to_string(),
             iota_network: option::none<u8>(),
             iota_tag: 0,
             metadata: b"".to_string(),
+        }
+    }
+
+
+    public fun new_doc() : DIDDocument{
+        DIDDocument {
+            document_type: b"DID",
+            version: 1,
+            encoding: 0,
+            payload : Payload { 
+                doc: b"did:0:0".to_string(), 
+                meta:  b"ts-created; ts-updated".to_string()},
         }
     }
 

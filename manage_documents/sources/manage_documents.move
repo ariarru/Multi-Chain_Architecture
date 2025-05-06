@@ -90,8 +90,8 @@ module manage_documents::manage_documents {
             init(test_scenario::ctx(scenario));
         };
         
-        let first_allowed  = intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
-
+        intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
+        let first_allowed = test_scenario::take_shared<Identity>(scenario);
 
         //test to request access
         test_scenario::next_tx(scenario, first_allowed.get_address());
@@ -177,7 +177,9 @@ module manage_documents::manage_documents {
             init(test_scenario::ctx(scenario));
         };
         
-        let first_allowed  : Identity = intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
+        intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
+        let first_allowed = test_scenario::take_shared<Identity>(scenario);
+
         let first_address = first_allowed.get_address();
         //test to request access
         test_scenario::next_tx(scenario, first_allowed.get_address());
