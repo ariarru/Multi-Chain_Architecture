@@ -15,7 +15,7 @@ module intelligible_identity::intelligible_identity_tests{
 
     #[test]
     fun test_intelligible_identity_new() {
-        intelligible_identity::did_move::new(b"did:iota:iota chain id:0x23748294y2940913".to_string());
+        let _did = intelligible_identity::did_move::new(b"did:iota:iota chain id:0x23748294y2940913".to_string());
     }
 
     #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongAddressNotDID)]
