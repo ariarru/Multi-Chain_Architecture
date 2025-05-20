@@ -38,6 +38,7 @@ module akn_ontology::work{
         work.author = option::some(author);
     }
    
+    //mutually exclusive
     public fun set_distinctive_number(number: u8, work: &mut Work){
         if(work.name.is_some()){
             work.name = option::none<String>();
@@ -72,10 +73,17 @@ module akn_ontology::work{
             let as_vec = work.author.to_vec();
             iri.append(as_vec[0]);
         };
+
         //this one is required
         iri.append(separator);
-        //TODO: change it in the right format YYYY-MM-DD
-        iri.append(work.creation_date.to_string());
+        //need to check if ms or simple yyyy
+        if(utils::utils::count_digits(work.creation_date) > 4){
+            let date_str = utils::date_time::ms_to_string(work.creation_date);
+            iri.append(date_str);
+        } else {
+            iri.append(work.creation_date.to_string());
+        };
+        
 
         if(work.name.is_some()){
             iri.append(separator);

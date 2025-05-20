@@ -6,6 +6,7 @@ module utils::utils{
     use std::string::{String};
     use iota::hex; //un carattere hex = 4 bit
     use std::debug::{print};
+    use std::u32;
 
     //implement a split function
     public fun split(str: String, token_separator_ascii: u8) : vector<String>{
@@ -49,7 +50,65 @@ module utils::utils{
         };
         judgment
     }
+
+    //check if the string is hex
+    public fun check_is_hex(str: String) : bool{
+        let mut judgment = true;
+        //prendi tutti i bytes
+        let bytes: &vector<u8> = str.as_bytes();
+        //cicla per ogni byte
+        let mut i = 0;
+        let max = bytes.length();
+        //controlla che sia tra 97 e 122 ascii
+        while(i < max) {
+            if(bytes[i] >= 97 && bytes[i]<=102 || bytes[i] >= 30 && bytes[i]<=39){} else {
+                judgment = false;
+            };
+            i =  i + 1;
+        };
+        judgment
+    }
+
+    //sum bytes
+    public fun sum_bytes_u8(v: &vector<u8>) : u8{
+        //cicla per ogni byte
+        let mut i = 0;
+        let mut sum =0;
+        let max = v.length();
+        //controlla che sia tra 97 e 122 ascii
+        while(i < max) {
+           sum = sum + v[i];
+           i = i+1;
+        };
+        sum
+    }
+
+    public fun sum_bytes_u32(v: &vector<u8>) : u32{
+        //cicla per ogni byte
+        let mut i = 0;
+        let mut sum : u32 =0;
+        let max = v.length();
+        //controlla che sia tra 97 e 122 ascii
+        while(i < max) {
+           sum = sum + (v[i] as u32);
+           i = i+1;
+        };
+        sum
+    }
   
+    //count digitis inside a number
+    public fun count_digits(mut n: u64): u64 {
+        let mut count = 0;
+        if (n == 0) {
+            return 1
+        };
+        while (n > 0) {
+            count = count + 1;
+            n = n / 10;
+        };
+        return count
+    }
+
 }
 
 // For Move coding conventions, see
