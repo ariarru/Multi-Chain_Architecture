@@ -1,0 +1,139 @@
+//abstract concept of the legal resource
+module akn_ontology::work{
+
+    use std::string::{String};
+
+    //TODO: probably all the check referred to metadata are to be done off-chain
+
+    public struct Work has drop{
+        country_name: String,
+        type_doc : String,
+        subtype : Option<String>,
+        author: Option<String>,
+        creation_date: u64, //forse da cambiare in String
+        number: Option<u8>,
+        name: Option<String>
+    }
+
+    // == Contrutor ==
+    //basic work iri
+    public fun new(country_name: String, type_of_doc: String, date: u64): Work{
+        Work {
+            country_name: country_name,
+            type_doc: type_of_doc,
+            subtype: option::none<String>(),
+            author: option::none<String>(),
+            creation_date: date,
+            number:option::none<u8>(),
+            name: option::none<String>()
+        }
+    }
+
+    // == Setters ==
+    public fun set_subtype(sub: String, work: &mut Work){
+        work.subtype = option::some(sub);
+    }
+   
+   public fun set_author(author: String, work: &mut Work){
+        work.author = option::some(author);
+    }
+   
+    public fun set_distinctive_number(number: u8, work: &mut Work){
+        if(work.name.is_some()){
+            work.name = option::none<String>();
+        };
+        work.number = option::some(number);
+    }
+    public fun set_distinctive_name(name: String, work: &mut Work){
+        if(work.number.is_some()){
+            work.number = option::none<u8>();
+        };
+        work.name = option::some(name);
+    }
+
+    // == Getters ==
+    public fun get_IRI(work: &Work) : String{
+        let mut iri : String = b"/akn/".to_string();
+        let separator : String = std::string::utf8(b"/");
+
+        //required fields
+        iri.append(work.country_name);
+        iri.append(separator);
+        iri.append(work.type_doc);
+        //append if present
+        if(work.subtype.is_some()){
+            iri.append(separator);
+            let as_vec = work.subtype.to_vec();
+            iri.append(as_vec[0]);
+        };
+
+        if(work.author.is_some()){
+            iri.append(separator);
+            let as_vec = work.author.to_vec();
+            iri.append(as_vec[0]);
+        };
+        //this one is required
+        iri.append(separator);
+        //TODO: change it in the right format YYYY-MM-DD
+        iri.append(work.creation_date.to_string());
+
+        if(work.name.is_some()){
+            iri.append(separator);
+            let as_vec = work.name.to_vec();
+            iri.append(as_vec[0]);
+        };
+        //TODO:forse else-if? oppure basta 
+        if(work.number.is_some()){
+            iri.append(separator);
+            let as_vec = work.number.to_vec();
+            iri.append(as_vec[0].to_string());
+        };
+        return iri
+    }
+
+    //getters for test, probably to remove
+    public(package) fun country_name(work: &Work): String{
+        work.country_name
+    } 
+
+    public(package) fun type_doc(work: &Work): String{
+        work.type_doc
+    } 
+
+    public(package) fun subtype(work: &Work): String{
+        if(work.subtype.is_some()){
+            let vec = work.subtype.to_vec();
+            return vec[0]
+        };
+        return b"".to_string()
+    } 
+
+    public(package) fun author(work: &Work): String{
+        if(work.author.is_some()){
+            let vec = work.author.to_vec();
+            return vec[0]
+        };
+        return b"".to_string()
+    } 
+
+    public(package) fun creation_date(work: &Work): String{
+        work.creation_date.to_string()
+    }
+
+    public(package) fun number(work: &Work): String{
+        if(work.number.is_some()){
+            let vec = work.number.to_vec();
+            return vec[0].to_string()
+        };
+        return b"".to_string()
+    } 
+
+    public(package) fun name(work: &Work): String{
+        if(work.name.is_some()){
+            let vec = work.name.to_vec();
+            return vec[0]
+        };
+        return b"".to_string()
+    }
+
+}
