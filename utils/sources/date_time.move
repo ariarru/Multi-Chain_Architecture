@@ -65,8 +65,14 @@ module utils::date_time{
         let infos = convert_milliseconds_to_date(ts);
         let mut date_str = infos[0].to_string();
         date_str.append(b"-".to_string());
+        if(infos[1] <10){
+            date_str.append(b"0".to_string());
+        };
         date_str.append(infos[1].to_string());
         date_str.append(b"-".to_string());
+        if(infos[2] <10){
+            date_str.append(b"0".to_string());
+        };
         date_str.append(infos[2].to_string());
         return date_str
 

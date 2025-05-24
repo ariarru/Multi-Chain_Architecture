@@ -3,59 +3,78 @@
 module akn_ontology::expression{
 
     use std::string::{String};
-    use akn_ontology::work::{Work};
+    use akn_ontology::work::{WorkIRI};
 
     //TODO: all the check referred to metadata are to be done off-chain
 
-    public struct Expression has drop{
+    public struct ExpressionIRI has copy, store, drop{
         human_lang_code: Option<String>,
+        char: String,
         identifiers_list : vector<String>, //se qui c'è il tempo devo modificare un sacco di cose
         content_spec_date: Option<u64>, //forse da cambiare in String
-        authoriality: Option<String>
+        authoriality: Option<String>,
+        is_current_version : bool
     }
 
     // == Contrutor ==
     //basic expression iri
-    public fun new(): Expression{
-        Expression {
+    public fun new(current_version : bool): ExpressionIRI{
+        ExpressionIRI {
             human_lang_code : option::none<String>(),
+            char: b"@".to_string(),
             identifiers_list : vector<String>[],
             content_spec_date : option::none<u64>(),
             authoriality: option::none<String>(),
+            is_current_version: current_version
+        }
+    }
+
+    public fun new_virtual(): ExpressionIRI{
+        ExpressionIRI {
+            human_lang_code : option::none<String>(),
+            char: b":".to_string(),
+            identifiers_list : vector<String>[],
+            content_spec_date : option::none<u64>(),
+            authoriality: option::none<String>(),
+            is_current_version : false
         }
     }
 
     // == Setters ==
-    public fun set_language(language: String, expression: &mut Expression){
+    public fun set_language(language: String, expression: &mut ExpressionIRI){
         expression.human_lang_code = option::some(language);
     }
    
-   public fun set_identifiers(identifiers_list: vector<String>, expression: &mut Expression){
+   public fun set_identifiers(identifiers_list: vector<String>, expression: &mut ExpressionIRI){
         expression.identifiers_list = identifiers_list;
     }
    
-    public fun set_content_specific_date(date: u64, expression: &mut Expression){
+    public fun set_content_specific_date(date: u64, expression: &mut ExpressionIRI){
         expression.content_spec_date = option::some(date);
+        if(expression.is_current_version) expression.is_current_version = false;
     }
-    public fun set_authoriality(authoring_info: String, expression: &mut Expression){
+    public fun set_authoriality(authoring_info: String, expression: &mut ExpressionIRI){
         expression.authoriality = option::some(authoring_info);
+    }
+    public fun set_is_current_version(is_current: bool, expression: &mut ExpressionIRI){
+        expression.is_current_version = is_current;
     }
 
     // == Getters ==
-    public fun get_IRI(expression: &Expression, work: &Work) : String{
+    public fun get_IRI(expression: &ExpressionIRI, work: &WorkIRI) : String{
         let mut iri : String = work.get_IRI();
         let separator : String = std::string::utf8(b"/");
+        //required
         iri.append(separator);
 
         //append if present
         if(expression.human_lang_code.is_some()){
-            iri.append(separator);
             let as_vec = expression.human_lang_code.to_vec();
             iri.append(as_vec[0]);
         };
 
         //required fields
-        iri.append(b"@".to_string());
+        if(!expression.is_current_version) iri.append(expression.char);
 
         let mut is_something_before =false;
 
@@ -91,7 +110,7 @@ module akn_ontology::expression{
     }
 
     //getters for test, probably to remove
-    public(package) fun human_lang_code(expression: &Expression): String{
+    public(package) fun human_lang_code(expression: &ExpressionIRI): String{
         if(expression.human_lang_code.is_some()){
             let vec = expression.human_lang_code.to_vec();
             return vec[0]
@@ -99,11 +118,11 @@ module akn_ontology::expression{
         return b"".to_string()
     } 
 
-    public(package) fun identifiers_list(expression: &Expression): vector<String>{
+    public(package) fun identifiers_list(expression: &ExpressionIRI): vector<String>{
         expression.identifiers_list
     } 
 
-    public(package) fun content_spec_date(expression: &Expression): String{
+    public(package) fun content_spec_date(expression: &ExpressionIRI): String{
         if(expression.content_spec_date.is_some()){
             let vec = expression.content_spec_date.to_vec();
             return vec[0].to_string()
@@ -111,7 +130,7 @@ module akn_ontology::expression{
         return b"".to_string()
     } 
 
-    public(package) fun authoriality(expression: &Expression): String{
+    public(package) fun authoriality(expression: &ExpressionIRI): String{
         if(expression.authoriality.is_some()){
             let vec = expression.authoriality.to_vec();
             return vec[0]

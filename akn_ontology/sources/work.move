@@ -5,55 +5,55 @@ module akn_ontology::work{
 
     //TODO: probably all the check referred to metadata are to be done off-chain
 
-    public struct Work has drop{
+    public struct WorkIRI has copy, store, drop{
         country_name: String,
         type_doc : String,
         subtype : Option<String>,
         author: Option<String>,
         creation_date: u64, //forse da cambiare in String
-        number: Option<u8>,
+        number: Option<u16>,
         name: Option<String>
     }
 
     // == Contrutor ==
     //basic work iri
-    public fun new(country_name: String, type_of_doc: String, date: u64): Work{
-        Work {
+    public fun new(country_name: String, type_of_doc: String, date: u64): WorkIRI{
+        WorkIRI {
             country_name: country_name,
             type_doc: type_of_doc,
             subtype: option::none<String>(),
             author: option::none<String>(),
             creation_date: date,
-            number:option::none<u8>(),
+            number:option::none<u16>(),
             name: option::none<String>()
         }
     }
 
     // == Setters ==
-    public fun set_subtype(sub: String, work: &mut Work){
+    public fun set_subtype(sub: String, work: &mut WorkIRI){
         work.subtype = option::some(sub);
     }
    
-   public fun set_author(author: String, work: &mut Work){
+   public fun set_author(author: String, work: &mut WorkIRI){
         work.author = option::some(author);
     }
    
     //mutually exclusive
-    public fun set_distinctive_number(number: u8, work: &mut Work){
+    public fun set_distinctive_number(number: u16, work: &mut WorkIRI){
         if(work.name.is_some()){
             work.name = option::none<String>();
         };
         work.number = option::some(number);
     }
-    public fun set_distinctive_name(name: String, work: &mut Work){
+    public fun set_distinctive_name(name: String, work: &mut WorkIRI){
         if(work.number.is_some()){
-            work.number = option::none<u8>();
+            work.number = option::none<u16>();
         };
         work.name = option::some(name);
     }
 
     // == Getters ==
-    public fun get_IRI(work: &Work) : String{
+    public fun get_IRI(work: &WorkIRI) : String{
         let mut iri : String = b"/akn/".to_string();
         let separator : String = std::string::utf8(b"/");
 
@@ -89,9 +89,7 @@ module akn_ontology::work{
             iri.append(separator);
             let as_vec = work.name.to_vec();
             iri.append(as_vec[0]);
-        };
-        //TODO:forse else-if? oppure basta 
-        if(work.number.is_some()){
+        } else if(work.number.is_some()){
             iri.append(separator);
             let as_vec = work.number.to_vec();
             iri.append(as_vec[0].to_string());
@@ -100,15 +98,15 @@ module akn_ontology::work{
     }
 
     //getters for test, probably to remove
-    public(package) fun country_name(work: &Work): String{
+    public(package) fun country_name(work: &WorkIRI): String{
         work.country_name
     } 
 
-    public(package) fun type_doc(work: &Work): String{
+    public(package) fun type_doc(work: &WorkIRI): String{
         work.type_doc
     } 
 
-    public(package) fun subtype(work: &Work): String{
+    public(package) fun subtype(work: &WorkIRI): String{
         if(work.subtype.is_some()){
             let vec = work.subtype.to_vec();
             return vec[0]
@@ -116,7 +114,7 @@ module akn_ontology::work{
         return b"".to_string()
     } 
 
-    public(package) fun author(work: &Work): String{
+    public(package) fun author(work: &WorkIRI): String{
         if(work.author.is_some()){
             let vec = work.author.to_vec();
             return vec[0]
@@ -124,11 +122,11 @@ module akn_ontology::work{
         return b"".to_string()
     } 
 
-    public(package) fun creation_date(work: &Work): String{
+    public(package) fun creation_date(work: &WorkIRI): String{
         work.creation_date.to_string()
     }
 
-    public(package) fun number(work: &Work): String{
+    public(package) fun number(work: &WorkIRI): String{
         if(work.number.is_some()){
             let vec = work.number.to_vec();
             return vec[0].to_string()
@@ -136,7 +134,7 @@ module akn_ontology::work{
         return b"".to_string()
     } 
 
-    public(package) fun name(work: &Work): String{
+    public(package) fun name(work: &WorkIRI): String{
         if(work.name.is_some()){
             let vec = work.name.to_vec();
             return vec[0]
