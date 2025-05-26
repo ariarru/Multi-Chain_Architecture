@@ -5,19 +5,24 @@
 module file_manager::file_manager{
     use iota::clock::{Clock};
     use file_manager::documents::{Contents, Document};
+    use intelligible_identity::intelligible_identity::{Identity};
 
+    const ESenderNotAuthorized :u64 = 404;
 
     //==== Constructors ====
-    public fun new_file(ctx: &mut TxContext, clock: &Clock){ //da chiamare con --args '0x6'
+    public fun new_file(ctx: &mut TxContext, clock: &Clock, identity: &Identity){ //da chiamare con --args '0x6'
         //crea prima nuova istanza di Contents
         //TODO: creare costruttori anche qui per ogni valore di Contents?
+        //Zero Trust
+        assert!(intelligible_identity::, ESenderNotAuthorized);
+
         //prendi data
         let now = clock.timestamp_ms();
         let type_doc  = file_manager::documents::new_relazione(
             b"Camera".to_string(), 
             now, 
             b"Protocollo".to_string(), 
-            signed_by); // TODO: fix when understant Identity
+            identity); // TODO: fix when understant Identity
 
         //crea nuovo file
         file_manager::documents::new(ctx, type_doc);

@@ -1,5 +1,6 @@
 
 #[test_only]
+#[allow(unused_use)]
 module akn_ontology::akn_ontology_tests{
 
     use akn_ontology::work;
@@ -15,7 +16,7 @@ module akn_ontology::akn_ontology_tests{
 
     // === Work Tests ===
     #[test]
-    fun test_create_basic_work() {
+    fun test_work_create_basic() {
         /*let admin  : address= @0xA151;
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val; 
@@ -41,7 +42,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
     #[test]
-    fun test_create_complex_work() {
+    fun test_work_create_complex() {
         /*
         let admin  : address= @0xA151;
         let mut scenario_val = test_scenario::begin(admin);
@@ -85,7 +86,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
      #[test]
-    fun test_create_full_work() {
+    fun test_work_create_full() {
         let mut work = work::new(
             b"UN".to_string(), 
             b"doc".to_string(), 
@@ -120,7 +121,7 @@ module akn_ontology::akn_ontology_tests{
 
     //=== Expressions Test ===
     #[test]
-    fun test_create_basic_expression() {
+    fun test_expression_create_basic() {
         let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 
@@ -138,7 +139,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
     #[test]
-    fun test_create_expression() {
+    fun test_expression_create() {
         let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 
@@ -158,7 +159,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
     #[test]
-    fun test_create_complex_expression() {
+    fun test_expression_create_complex() {
         let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 
@@ -192,7 +193,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
     #[test]
-    fun test_create_virtual_expression() {
+    fun test_expression_create_virtual() {
         let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 
@@ -245,7 +246,7 @@ module akn_ontology::akn_ontology_tests{
 
     //===Manifestation-Item Tests===
     #[test]
-    fun test_manifestation_from_item(){
+    fun test_item_manifestation(){
         let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 
@@ -271,7 +272,7 @@ module akn_ontology::akn_ontology_tests{
     }
 
     #[test]
-    fun test_complex_manifestation_from_item(){
+    fun test_item_complex_manifestation(){
       let mut work = work::new(
             b"sl".to_string(), 
             b"act".to_string(), 

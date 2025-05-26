@@ -45,7 +45,7 @@ module akn_ontology::expression{
         expression.human_lang_code = option::some(language);
     }
    
-   public fun set_identifiers(identifiers_list: vector<String>, expression: &mut ExpressionIRI){
+    public fun set_identifiers(identifiers_list: vector<String>, expression: &mut ExpressionIRI){
         expression.identifiers_list = identifiers_list;
     }
    

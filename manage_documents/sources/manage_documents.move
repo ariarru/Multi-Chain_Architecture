@@ -5,25 +5,46 @@
 module manage_documents::manage_documents {
 
     use std::string::{String};
+    use iota::clock::{Clock};
     use manage_documents::ddl::{VisibleDoc};
     use manage_documents::bundle::{DocumentWrapper}; 
     use intelligible_identity::intelligible_identity::{Identity};
-
+    use akn_ontology::item::{ItemIRI};
+    use akn_ontology::work::{WorkIRI};
+    use akn_ontology::expression::{ExpressionIRI};
+    use iota::vec_map::{VecMap};
 
     const EAccessNotAllowed: u64 = 401;
 
-    // mi serve solo per fase di testing
-    //TODO: sostituire con l'effettiva funzione per creazione di un nuovo doc
-    fun init(ctx: &mut TxContext){
-     
-        let doc = manage_documents::ddl::new_empty_doc(ctx);
-        //creo doc vuoto con indirizzi decisi da me
-        manage_documents::bundle::new_bundle(
-        ctx,
-        doc, 
-        vector[]);
-    }
+    // == Create a new Document ==
+    //TODO: implement better
+    public fun create_document(ctx : &mut TxContext,
+                               identificativo: String,
+                               fonte: String,
+                               country_name : String, 
+                               type_of_doc: String, 
+                               clock: &Clock, 
+                               is_current_version: bool, 
+                               expression_properties: VecMap<String, String>){
 
+        let workIRI = akn_ontology::work::new(
+            country_name, 
+            type_of_doc, 
+            clock.timestamp_ms());
+        let expressionIRI = akn_ontology::expression::new(
+            is_current_version);
+        
+        let doc = manage_documents::ddl::new_doc(
+            ctx, 
+        identificativo, 
+        fonte, 
+        workIRI, 
+        expressionIRI, 
+        option::none<vector<u8>>());
+
+        transfer::public_share_object(doc);
+        
+    }
 
     // ==== Getters - Request access =========
     //check access to the doc
@@ -60,8 +81,8 @@ module manage_documents::manage_documents {
         assert!(manage_documents::bundle::is_allowed(parent_doc, &sender), EAccessNotAllowed);
         //get ref old version
         let old_doc = parent_doc.get_doc();
-
-        let new_doc = manage_documents::ddl::new_version(ctx, old_doc, new_body, new_url);    
+        let new_url :ItemIRI = akn_ontology::item::new(workIRI, expressionIRI, manifestationIRI);
+        let new_doc = manage_documents::ddl::new_version(ctx, old_doc,  new_url);    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
         ctx,
@@ -85,11 +106,7 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
-        
+
         intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
         let first_allowed = test_scenario::take_shared<Identity>(scenario);
 
@@ -133,10 +150,6 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
         
 
         //test to request access
@@ -172,10 +185,6 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
         
         intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
         let first_allowed = test_scenario::take_shared<Identity>(scenario);
@@ -252,11 +261,6 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
-        
         
         //test to request access
         test_scenario::next_tx(scenario, eve);

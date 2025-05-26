@@ -1,6 +1,4 @@
 /// this is the 'original' copy, which is saved inside the blockchain
-
-//abstract concept of the legal resource
 module akn_ontology::item{
 
     use std::string::{String};
@@ -10,13 +8,6 @@ module akn_ontology::item{
 
 
     //TODO: probably all the check referred to metadata are to be done off-chain
-
-    //Make this the document
-    public struct Item has key{
-        id: UID,
-        akn_iri: ItemIRI,
-    } 
-
     public struct ItemIRI has drop, store{
         work: WorkIRI,
         expression: ExpressionIRI,
@@ -48,27 +39,6 @@ module akn_ontology::item{
 
 
     // == Getters ==
-    public fun get_full_IRI(item: &Item) : String{
-        let work = item.akn_iri.work;
-        let expression = item.akn_iri.expression;
-
-        //append if present
-        if(item.akn_iri.component.is_some()){
-            
-        };
-
-        if(item.akn_iri.portions.length() > 0){
-           
-        };
-
-        let manifestation = item.akn_iri.manifestation;
-        let iri = akn_ontology::manifestation::get_IRI(
-            &manifestation, 
-            &expression, 
-            &work);
-        return iri
-    }
-
     public fun get_IRI(itemIRI: &ItemIRI) : String{
         let work = itemIRI.work;
         let expression = itemIRI.expression;

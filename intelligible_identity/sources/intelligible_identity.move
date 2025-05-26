@@ -3,16 +3,17 @@
 #[allow(unused_field)]
 module intelligible_identity::intelligible_identity{
     use std::string::{String};
-    use intelligible_identity::did_move:: {DIDDocument};
+    use intelligible_identity::did_move::{DIDDocument};
 
     public struct Identity has key, store{
         id: UID,
         institution: String,
         did_document : DIDDocument,
+        
     }
 
-    //=== Contructors ===
 
+    //=== Contructors ===
     public fun new(ctx: &mut TxContext, institution_name: String) {
         let doc = intelligible_identity::did_move::new_doc();
         let instance = Identity{

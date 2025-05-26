@@ -10,7 +10,7 @@ module akn_ontology::work{
         type_doc : String,
         subtype : Option<String>,
         author: Option<String>,
-        creation_date: u64, //forse da cambiare in String
+        creation_date: u64,
         number: Option<u16>,
         name: Option<String>
     }

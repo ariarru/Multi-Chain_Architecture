@@ -8,7 +8,6 @@ module intelligible_identity::did_move{
     use iota::hex; //un carattere hex = 4 bit
     use utils::utils;
     use std::debug::print;
-    use std::option;
 
     const EWrongAddressNotDID : u64 = 28;
     const EWrongTag : u64 = 29;
@@ -18,7 +17,8 @@ module intelligible_identity::did_move{
     // did:iota:[network]:0x[64 caratteri esadecimali]
     // did:iota:main:0xe4edef97da1257e83cbeb49159cfdd2da6ac971ac447f233f8439cf29376ebfe
 
-    public struct DIDaddress has drop{
+    //DID stands fro Decentralized Identifier
+    public struct DID has drop{
         iota_did: String,       //iota-did = "did:iota:" iota-specific-idstring
         iota_network: Option<u8>,       //iota-network = 8lowercase-hex
         iota_tag: u32,          //iota-tag = "0x" 64lowercase-hex
@@ -38,21 +38,21 @@ module intelligible_identity::did_move{
     }
 
     //=== Constructor ====
-    public fun new_from_address(did_address : String) : DIDaddress{
+    public fun new_from_address(did_address : String) : DID{
         let parts = check_and_get(did_address);
-        let instance : DIDaddress;
+        let instance : DID;
         if(parts.length() > 2) {
-            instance = DIDaddress {
+            instance = DID {
                         iota_did: parts[0],
-                        iota_network: option::some<u8>(utils::sum_bytes_u8(parts[1].bytes())),
-                        iota_tag : utils::sum_bytes_u32(parts[2].bytes()),
+                        iota_network: option::some<u8>(utils::sum_bytes_u8(parts[1].as_bytes())),
+                        iota_tag : utils::sum_bytes_u32(parts[2].as_bytes()),
                         metadata: b"".to_string(),
                     };
         } else {
-            instance = DIDaddress {
+            instance = DID {
                         iota_did: parts[0],
                         iota_network: option::none<u8>(),
-                        iota_tag :utils::sum_bytes_u32(parts[2].bytes()),
+                        iota_tag :utils::sum_bytes_u32(parts[2].as_bytes()),
                         metadata: b"".to_string(),
                     };
         };
@@ -60,8 +60,8 @@ module intelligible_identity::did_move{
         instance 
     }
 
-    public fun new_address_empty() : DIDaddress{
-        DIDaddress {
+    public fun new_address_empty() : DID{
+        DID {
             iota_did: b"did:iota".to_string(),
             iota_network: option::none<u8>(),
             iota_tag: 0,
@@ -152,7 +152,7 @@ module intelligible_identity::did_move{
     }
 
     //== Getters ==
-    public fun iota_did(did_address : &DIDaddress) : String{
+    public fun iota_did(did_address : &DID) : String{
         did_address.iota_did
     }
     
