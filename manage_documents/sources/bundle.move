@@ -2,7 +2,7 @@
 #[allow(lint(self_transfer), unused_use, unused_field)]
 module manage_documents::bundle{
 
-    use manage_documents::ddl::{Document, VisibleDoc};
+    use manage_documents::document::{Document, VisibleDoc};
     use intelligible_identity::intelligible_identity::{Identity};
     use std::string::{String};
 
@@ -32,17 +32,12 @@ module manage_documents::bundle{
 
    
     // == Getters ==
-    public(package) fun get_doc_body(bundle: &DocumentWrapper) : String {
-        //inserire un altro controllo??
-        bundle.doc.body()
-    }
-    
     public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
        &bundle.doc
     }
 
     public(package) fun get_visible(bundle: &DocumentWrapper) : VisibleDoc {
-       manage_documents::ddl::to_visible(&bundle.doc)
+       manage_documents::document::to_visible(&bundle.doc)
        //Non posso ritornare la reference ma tutto il valore altrimenti il valore morirebbe qui
     }
 

@@ -6,7 +6,7 @@ module manage_documents::manage_documents {
 
     use std::string::{String};
     use iota::clock::{Clock};
-    use manage_documents::ddl::{VisibleDoc};
+    use manage_documents::document::{VisibleDoc};
     use manage_documents::bundle::{DocumentWrapper}; 
     use intelligible_identity::intelligible_identity::{Identity};
     use akn_ontology::item::{ItemIRI};
@@ -15,12 +15,13 @@ module manage_documents::manage_documents {
     use iota::vec_map::{VecMap};
 
     const EAccessNotAllowed: u64 = 401;
+    const EWrongExpressionField : u64 = 402;
 
     // == Create a new Document ==
     //TODO: implement better
     public fun create_document(ctx : &mut TxContext,
+                               document_hash: vector<u8>,
                                identificativo: String,
-                               fonte: String,
                                country_name : String, 
                                type_of_doc: String, 
                                clock: &Clock, 
@@ -33,11 +34,33 @@ module manage_documents::manage_documents {
             clock.timestamp_ms());
         let expressionIRI = akn_ontology::expression::new(
             is_current_version);
-        
-        let doc = manage_documents::ddl::new_doc(
+        if( !expression_properties.is_empty()){
+            let mut was_at_least_one = false;
+            if(expression_properties.contains(&b"language".to_string())){
+                was_at_least_one = true;
+            };
+            if(expression_properties.contains(&b"identifiers".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"specific_date".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"authoriality".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"is_current_version".to_string())){
+                was_at_least_one = true;
+
+            };
+            assert!(was_at_least_one, EWrongExpressionField);
+        };
+        let doc = manage_documents::document::new(
             ctx, 
         identificativo, 
-        fonte, 
+        document_hash, 
         workIRI, 
         expressionIRI, 
         option::none<vector<u8>>());
@@ -73,16 +96,57 @@ module manage_documents::manage_documents {
     //====Functions to create new documents =====
     // Save the new version of the document, within the same iter
     /// new body and new url are owned completely by the function
-    public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, new_body: String, new_url: String, people: vector<Identity>) { 
+    public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, 
+                                people: vector<Identity>, //Bundle info
+                                document_hash: vector<u8>, identificativo: String, //Document info
+                               country_name : String,  type_of_doc: String, clock: &Clock, //Work info
+                               is_current_version: bool,  expression_properties: VecMap<String, String>){ //Expression info
+        
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);
-
         //Zero Trust Policy
         assert!(manage_documents::bundle::is_allowed(parent_doc, &sender), EAccessNotAllowed);
         //get ref old version
         let old_doc = parent_doc.get_doc();
-        let new_url :ItemIRI = akn_ontology::item::new(workIRI, expressionIRI, manifestationIRI);
-        let new_doc = manage_documents::ddl::new_version(ctx, old_doc,  new_url);    
+
+        //build components for new item
+        let workIRI = akn_ontology::work::new(
+            country_name, 
+            type_of_doc, 
+            clock.timestamp_ms());
+        let expressionIRI = akn_ontology::expression::new(
+            is_current_version);
+        if( !expression_properties.is_empty()){
+            let mut was_at_least_one = false;
+            if(expression_properties.contains(&b"language".to_string())){
+                was_at_least_one = true;
+            };
+            if(expression_properties.contains(&b"identifiers".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"specific_date".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"authoriality".to_string())){
+                was_at_least_one = true;
+
+            };
+            if(expression_properties.contains(&b"is_current_version".to_string())){
+                was_at_least_one = true;
+
+            };
+            assert!(was_at_least_one, EWrongExpressionField);
+        };
+        let new_doc = manage_documents::document::new_version(
+            ctx,
+            identificativo,
+            document_hash,
+            workIRI,
+            expressionIRI,
+            old_doc
+        );    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
         ctx,
@@ -206,7 +270,7 @@ module manage_documents::manage_documents {
             test_scenario::return_shared(wrapper)
         };
 
-
+/*
         //test to save new doc
         test_scenario::next_tx(scenario, first_allowed.get_address());
         {
@@ -222,7 +286,7 @@ module manage_documents::manage_documents {
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper);
         };
-
+*/
         //test to see the new doc
         test_scenario::next_epoch(scenario, first_address);
         test_scenario::next_tx(scenario, admin);

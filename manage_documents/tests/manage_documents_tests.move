@@ -2,7 +2,7 @@
 #[test_only]
 #[allow(unused_use, unused_variable)]
 module manage_documents::manage_documents_tests {
-    use manage_documents::ddl::{Document};
+    use manage_documents::document::{Document};
     use std::debug::{print};
 
     const ENotImplemented: u64 = 0;
