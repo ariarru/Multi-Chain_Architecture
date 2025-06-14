@@ -3,8 +3,8 @@
 module manage_documents::bundle{
 
     use manage_documents::document::{Document, VisibleDoc};
-    use intelligible_identity::intelligible_identity::{Identity};
     use std::string::{String};
+    use iota_identity::identity:{Identity};
 
     public struct DocumentWrapper has key{
         id: UID,
@@ -12,10 +12,6 @@ module manage_documents::bundle{
         accessList: vector<Identity>,
     }
 
-
-    /// se l'oggetto è pubblico dentro una blockchain privata, è veramente pubblico?
-    /// inoltre, se faccio transfer, a chi lo trasferisco? dovrei implementare delle identità
-    /// recuperare lavoro di mirko?
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
     public fun new_bundle(ctx: &mut TxContext, document: Document, people: vector<Identity>) {
@@ -26,7 +22,7 @@ module manage_documents::bundle{
                     accessList : people, 
         };    
         //'pubblica' l'oggetto
-        transfer::share_object(instance) //THIS CANNOT EXISTS, perchè se diventa pubblica tutti lo vedono
+        transfer::share_object(instance)
         
     }
 

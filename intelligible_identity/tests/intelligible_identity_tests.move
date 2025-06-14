@@ -15,6 +15,11 @@ module intelligible_identity::intelligible_identity_tests{
 
     #[test]
     fun test_intelligible_identity_new() {
+        let _did = intelligible_identity::did_move::new_from_address(b"did:iota:iotachainid:0x23748294y2940913".to_string());
+    }
+
+    #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongNetwork)]
+    fun test_intelligible_identity_wrong_net() {
         let _did = intelligible_identity::did_move::new_from_address(b"did:iota:iota chain id:0x23748294y2940913".to_string());
     }
 
@@ -35,5 +40,83 @@ module intelligible_identity::intelligible_identity_tests{
         intelligible_identity::did_move::check(
             b"did:pi:0x23748294:2940913".to_string());
     }
+
+    #[test]
+    fun test_identity() {
+        use iota::test_scenario;
+        use std::debug::{print};
+        use iota::clock;
+
+        //simulate users
+        let admin  : address= @0xA151;
+
+        //mock scenario and context
+        let mut scenario = test_scenario::begin(admin);
+
+        //test_scenario::next_tx(scenario, admin);
+        {
+            let scenario_ctx = test_scenario::ctx(&mut scenario);
+            let clock = clock::create_for_testing(scenario_ctx);
+
+
+            let did = intelligible_identity::intelligible_identity::new(
+                b"did:iota:main:0x707265736964656e74656d6174746172656c6c617265707562626c696361".to_string(),
+                &clock,
+                scenario_ctx
+            );
+
+            clock.destroy_for_testing();
+
+            print(&did);
+        };
+
+        //drop dello scenario
+        test_scenario::end(scenario);  
+        
+    }
+
+    #[test]
+    fun test_identity_hierarchy() {
+        use iota::test_scenario;
+        use std::debug::{print};
+        use iota::clock;
+
+        //simulate users
+        let admin  : address= @0xA151;
+
+        //mock scenario and context
+        let mut scenario = test_scenario::begin(admin);
+
+        //test_scenario::next_tx(scenario, admin);
+        {
+            let scenario_ctx = test_scenario::ctx(&mut scenario);
+            let clock = clock::create_for_testing(scenario_ctx);
+
+
+            let did_A = intelligible_identity::intelligible_identity::new(
+                b"did:iota:main:0x707265736964656e74656d6174746172656c6c617265707562626c696361".to_string(),
+                &clock,
+                scenario_ctx
+            );
+            print(&did_A);
+
+            let did_B = intelligible_identity::intelligible_identity::new(
+                b"did:iota:main:0x707265736964656e746564656c636f6e7369676c696f".to_string(),
+                &clock,
+                scenario_ctx
+            );
+            print(&did_B);
+
+            
+
+            clock.destroy_for_testing();
+
+        };
+
+        //drop dello scenario
+        test_scenario::end(scenario);  
+        
+    }
+
 
 }

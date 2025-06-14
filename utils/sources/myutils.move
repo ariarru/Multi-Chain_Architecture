@@ -1,11 +1,10 @@
 
 /// Module: utils
 #[allow(unused_use)]
-module utils::utils{
+module utils::myutils{
 
     use std::string::{String};
     use iota::hex; //un carattere hex = 4 bit
-    use std::debug::{print};
     use std::u32;
 
     //implement a split function
@@ -19,13 +18,11 @@ module utils::utils{
         //let mess = b"Sono entrato nell'if".to_string();
         //cicla per tutti i bytes
         while(i < max) {
-           // print(&bytes[i]);
-           // print(&str.substring(first, i));
+
             //se sono == token_separator allora aggiugi a results, token con split
             if(bytes[i] == token_separator_ascii){
                 results_token.push_back(str.substring(first, i));
                 first = i + 1;
-               // print(&mess);
             };
             i =  i + 1;
         };
@@ -43,42 +40,71 @@ module utils::utils{
         let max = bytes.length();
         //controlla che sia tra 97 e 122 ascii
         while(i < max) {
-            if(bytes[i] >= 97 && bytes[i]<=122 || bytes[i] >= 30 && bytes[i]<=39){} else {
+            let b = *vector::borrow(bytes, i);
+            if (b >= 97 && b<=122) {} 
+            else {
                 judgment = false;
             };
             i =  i + 1;
         };
+        
         judgment
     }
 
     //check if the string is hex
     public fun check_is_hex(str: String) : bool{
+        if (str.length() % 2 != 0) {
+            return false
+        };
+
         let mut judgment = true;
         //prendi tutti i bytes
         let bytes: &vector<u8> = str.as_bytes();
         //cicla per ogni byte
         let mut i = 0;
         let max = bytes.length();
-        //controlla che sia tra 97 e 122 ascii
+
+        //controlla che sia tra 97 e 122 ascii oppure numero
         while(i < max) {
-            if(bytes[i] >= 97 && bytes[i]<=102 || bytes[i] >= 30 && bytes[i]<=39){} else {
+
+            if(bytes[i] >= 97 && bytes[i]<=122 || 
+                bytes[i] >= 48 && bytes[i]<=57) {} 
+            else {
                 judgment = false;
             };
             i =  i + 1;
         };
         judgment
     }
+ 
+    //count digitis inside a number
+    public fun count_digits(mut n: u64): u64 {
+        let mut count = 0;
+        if (n == 0) {
+            return 1
+        };
+        while (n > 0) {
+            count = count + 1;
+            n = n / 10;
+        };
+        return count
+    }
 
+    const EExceedHex : u64 = 008;
     //sum bytes
     public fun sum_bytes_u8(v: &vector<u8>) : u8{
         //cicla per ogni byte
         let mut i = 0;
         let mut sum =0;
         let max = v.length();
-        //controlla che sia tra 97 e 122 ascii
+        //saturing addition
         while(i < max) {
-           sum = sum + v[i];
-           i = i+1;
+            sum = if ((sum as u16) + (v[i] as u16) > 255) {
+                255
+            } else {
+                sum + v[i]
+            };
+            i = i + 1;
         };
         sum
     }
@@ -91,22 +117,10 @@ module utils::utils{
         //controlla che sia tra 97 e 122 ascii
         while(i < max) {
            sum = sum + (v[i] as u32);
+           assert!(sum <= 4294967295, EExceedHex);
            i = i+1;
         };
         sum
-    }
-  
-    //count digitis inside a number
-    public fun count_digits(mut n: u64): u64 {
-        let mut count = 0;
-        if (n == 0) {
-            return 1
-        };
-        while (n > 0) {
-            count = count + 1;
-            n = n / 10;
-        };
-        return count
     }
 
 }

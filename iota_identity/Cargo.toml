@@ -4,10 +4,18 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-anyhow = "1.0"  # For error handling
-identity_iota = { git = "https://github.com/iotaledger/identity.rs", tag = "v1.6.0-beta"}
-iota-sdk = "1.0"  # IOTA SDK for client operations
+anyhow = "1.0.62"
+identity_iota = { version = "1.5.0" }
+identity_stronghold = "1.5.1"
+identity_verification = "1.5.1"
+identity_iota_client = "0.6.3"
+iota-sdk = { git = "https://github.com/iotaledger/iota.git", package = "iota-sdk", tag = "v0.12.0-rc" }
+iota-client = { git = "https://github.com/iotaledger/iota.rs", branch = "production" }
+
+# Other dependencies
 rand = "0.8"  # For random string generation
-serde_json = "1.0"  # For JSON handling
-tokio = "=1.43.0" 
+serde = { version = "1.0", features = ["derive"] }  # For serialization/deserialization
+secret-storage = { git = "https://github.com/iotaledger/secret-storage.git", tag = "v0.3.0" }
+serde_json = { version = "1.0", default-features = false }
+tokio = { version = "1.43", default-features = false, features = ["rt", "macros"] }
 reqwest = { version = "0.11", features = ["json"] }
