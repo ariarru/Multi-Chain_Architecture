@@ -76,18 +76,22 @@ module intelligible_identity::intelligible_identity_tests{
     }
 
     #[test]
+    #[allow(unused_assignment)]
     fun test_identity_hierarchy() {
         use iota::test_scenario;
         use std::debug::{print};
         use iota::clock;
+        use iota_identity::controller::ControllerCap;
 
         //simulate users
         let admin  : address= @0xA151;
 
+        let mut address_A = @0x01;
+
         //mock scenario and context
         let mut scenario = test_scenario::begin(admin);
-
-        //test_scenario::next_tx(scenario, admin);
+        
+        test_scenario::next_tx(&mut scenario, admin);
         {
             let scenario_ctx = test_scenario::ctx(&mut scenario);
             let clock = clock::create_for_testing(scenario_ctx);
@@ -98,14 +102,9 @@ module intelligible_identity::intelligible_identity_tests{
                 &clock,
                 scenario_ctx
             );
+            print(&b"did_A".to_string());
             print(&did_A);
-
-            let did_B = intelligible_identity::intelligible_identity::new(
-                b"did:iota:main:0x707265736964656e746564656c636f6e7369676c696f".to_string(),
-                &clock,
-                scenario_ctx
-            );
-            print(&did_B);
+            address_A = did_A.to_address();
 
             
 
@@ -113,8 +112,27 @@ module intelligible_identity::intelligible_identity_tests{
 
         };
 
+        //defining did_A as controller of did_B
+        test_scenario::next_tx(&mut scenario, address_A);
+        {
+            let scenario_ctx = test_scenario::ctx(&mut scenario);
+            let clock = clock::create_for_testing(scenario_ctx);
+
+            let did_B = intelligible_identity::intelligible_identity::new(
+                b"did:iota:main:0x707265736964656e746564656c636f6e7369676c696f".to_string(),
+                &clock,
+                scenario_ctx
+            );
+            print(&b"did_B".to_string());
+            print(&did_B);
+
+            clock.destroy_for_testing();
+        };
+
+
+
         //drop dello scenario
-        test_scenario::end(scenario);  
+        test_scenario::end(scenario);
         
     }
 
