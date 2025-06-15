@@ -6,6 +6,8 @@ module utils::myutils{
     use std::string::{String};
     use iota::hex; //un carattere hex = 4 bit
     use std::u32;
+    use std::u64;
+    use std::ascii::Char;
 
     //implement a split function
     public fun split(str: String, token_separator_ascii: u8) : vector<String>{
@@ -123,9 +125,45 @@ module utils::myutils{
         sum
     }
 
+
+    //conver string into u64
+    public fun string_to_u64(s: &String): Option<u64> {
+        let bytes = std::string::as_bytes(s);
+        let mut value: u64 = 0;
+        let len = vector::length(bytes);
+        let mut i = 0;
+
+        while (i < len) {
+            let b = *vector::borrow(bytes, i);
+            let c = std::ascii::char(b);
+            if (!std::ascii::is_valid_char(b)) {
+                return option::none<u64>()
+            };
+            // otteniamo il valore numerico del carattere
+            let digit_u8 = std::ascii::byte(c) - b"0"[0];
+            let digit = digit_u8 as u64;
+            if (digit_u8 > 9) {
+                return option::none<u64>()
+            };
+            // check overflow
+            if (value > (std::u64::max_value!() - digit) / 10) {
+                return option::none<u64>()
+            };
+            value = value * 10 + digit;
+            i = i + 1;
+        };
+        option::some(value)
+    }
+
+    //convert string to bool
+    public fun boolean_from_str(str: &String): Option<bool>{
+        if(str == b"True".to_string() || str == b"true".to_string()){
+            return option::some(true)
+        } else if (str == b"False".to_string() || str == b"false".to_string()){
+            return option::some(false)
+        };
+        option::none()
+    }
+
 }
-
-// For Move coding conventions, see
-// https://docs.iota.org/developer/iota-101/move-overview/conventions
-
 

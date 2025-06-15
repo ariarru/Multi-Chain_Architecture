@@ -15,7 +15,6 @@ module manage_documents::manage_documents {
     use iota::vec_map::{VecMap};
 
     const EAccessNotAllowed: u64 = 401;
-    const EWrongExpressionField : u64 = 402;
 
     // == Create a new Document ==
     //TODO: implement better
@@ -35,35 +34,17 @@ module manage_documents::manage_documents {
         let expressionIRI = akn_ontology::expression::new(
             is_current_version);
         if( !expression_properties.is_empty()){
-            let mut was_at_least_one = false;
-            if(expression_properties.contains(&b"language".to_string())){
-                was_at_least_one = true;
-            };
-            if(expression_properties.contains(&b"identifiers".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"specific_date".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"authoriality".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"is_current_version".to_string())){
-                was_at_least_one = true;
-
-            };
-            assert!(was_at_least_one, EWrongExpressionField);
+            akn_ontology::expression::set_from_dictionary(
+                &mut expression_properties, 
+                &mut expressionIRI);
         };
         let doc = manage_documents::document::new(
             ctx, 
-        identificativo, 
-        document_hash, 
-        workIRI, 
-        expressionIRI, 
-        option::none<vector<u8>>());
+            identificativo, 
+            document_hash, 
+            workIRI, 
+            expressionIRI, 
+            option::none<vector<u8>>());
 
         transfer::public_share_object(doc);
         
@@ -117,27 +98,9 @@ module manage_documents::manage_documents {
         let expressionIRI = akn_ontology::expression::new(
             is_current_version);
         if( !expression_properties.is_empty()){
-            let mut was_at_least_one = false;
-            if(expression_properties.contains(&b"language".to_string())){
-                was_at_least_one = true;
-            };
-            if(expression_properties.contains(&b"identifiers".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"specific_date".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"authoriality".to_string())){
-                was_at_least_one = true;
-
-            };
-            if(expression_properties.contains(&b"is_current_version".to_string())){
-                was_at_least_one = true;
-
-            };
-            assert!(was_at_least_one, EWrongExpressionField);
+            akn_ontology::expression::set_from_dictionary(
+                &mut expression_properties, 
+                &mut expressionIRI);
         };
         let new_doc = manage_documents::document::new_version(
             ctx,

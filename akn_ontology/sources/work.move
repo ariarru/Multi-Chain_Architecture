@@ -77,7 +77,7 @@ module akn_ontology::work{
         //this one is required
         iri.append(separator);
         //need to check if ms or simple yyyy
-        if(utils::utils::count_digits(work.creation_date) > 4){
+        if(utils::myutils::count_digits(work.creation_date) > 4){
             let date_str = utils::date_time::ms_to_string(work.creation_date);
             iri.append(date_str);
         } else {

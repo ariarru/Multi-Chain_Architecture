@@ -6,15 +6,7 @@ module manage_documents::document{
     use akn_ontology::expression::{ExpressionIRI};
 
     // =========== Structs =============
-    /*Old version
-    public struct Document has key, store{
-        id:UID,
-        version: u32,
-        identifier: String, //deve essere S.xxx o C.xxx
-        source: String,
-        akn_id: ItemIRI,
-        parent: Option<vector<u8>>,
-    }*/
+    
     /*New version*/
     public struct Document has key,store{
         id:UID,

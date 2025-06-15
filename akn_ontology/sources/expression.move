@@ -4,6 +4,10 @@ module akn_ontology::expression{
 
     use std::string::{String};
     use akn_ontology::work::{WorkIRI};
+    use iota::vec_map::{VecMap};
+
+    const EWrongExpressionField : u64 = 402;
+
 
     //TODO: all the check referred to metadata are to be done off-chain
 
@@ -58,6 +62,47 @@ module akn_ontology::expression{
     }
     public fun set_is_current_version(is_current: bool, expression: &mut ExpressionIRI){
         expression.is_current_version = is_current;
+    }
+
+    public fun set_from_dictionary(expression_properties: &mut VecMap<String, String>, expr: &mut ExpressionIRI) {
+        let mut was_at_least_one = false;
+        if(expression_properties.contains(&b"language".to_string())){
+            was_at_least_one = true;
+            let (_key, lang) = expression_properties.remove(&b"language".to_string());
+            set_language(
+                lang, 
+                expr)
+        };
+        if(expression_properties.contains(&b"identifiers".to_string())){
+            was_at_least_one = true;
+            let (_key, ids) = expression_properties.remove(&b"identifiers".to_string());
+            akn_ontology::expression::set_identifiers(
+                vector[ids],
+                expr);
+        };
+        if(expression_properties.contains(&b"specific_date".to_string())){
+            was_at_least_one = true;
+            let (_key, date) = expression_properties.remove(&b"specific_date".to_string());
+            akn_ontology::expression::set_content_specific_date(
+                utils::myutils::string_to_u64(&date).extract(),
+                expr);
+        };
+        if(expression_properties.contains(&b"authoriality".to_string())){
+            was_at_least_one = true;
+            let (_key, auth) = expression_properties.remove(&b"authoriality".to_string());
+            akn_ontology::expression::set_authoriality(
+                auth,
+                expr);
+        };
+        if(expression_properties.contains(&b"is_current_version".to_string())){
+            was_at_least_one = true;
+            let (_key, is_current) = expression_properties.remove(&b"is_current_version".to_string());
+            akn_ontology::expression::set_is_current_version(
+                utils::myutils::boolean_from_str(&is_current).extract(),
+                expr);
+        };
+        assert!(was_at_least_one, EWrongExpressionField);
+    
     }
 
     // == Getters ==
