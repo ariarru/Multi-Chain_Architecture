@@ -115,10 +115,12 @@ module intelligible_identity::intelligible_identity_tests{
         //defining did_A as controller of did_B
         test_scenario::next_tx(&mut scenario, address_A);
         {
+            use iota_identity::identity::Identity;
+
             let scenario_ctx = test_scenario::ctx(&mut scenario);
             let clock = clock::create_for_testing(scenario_ctx);
 
-            let did_B = intelligible_identity::intelligible_identity::new(
+            let did_B = intelligible_identity::intelligible_identity::new_controlled(
                 b"did:iota:main:0x707265736964656e746564656c636f6e7369676c696f".to_string(),
                 &clock,
                 scenario_ctx
@@ -126,6 +128,18 @@ module intelligible_identity::intelligible_identity_tests{
             print(&b"did_B".to_string());
             print(&did_B);
 
+            /*
+            //asserting correctness
+            let mut first_identity_cap = scenario.take_from_address<ControllerCap>(address_A);
+            let (token, borrow) = first_identity_cap.borrow();
+
+            let mut second_identity = scenario.take_from_address<Identity>(did_B.to_address());
+
+            assert!(
+                second_identity.did_doc().controllers().contains(&first_identity_cap.id().to_inner()), //CAN NOT ASSERT CORRECTNESS 
+                0,
+            ); 
+            */
             clock.destroy_for_testing();
         };
 
