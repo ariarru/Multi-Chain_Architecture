@@ -6,9 +6,6 @@ module intelligible_identity::intelligible_identity{
     use std::string::{String};
     use intelligible_identity::did_move::{DID};
 
-    /*fun init(ctx: &mut TxContext){
-
-    }*/
 
     //=== Contructors ===
     //constructor for admin identies
@@ -33,10 +30,4 @@ module intelligible_identity::intelligible_identity{
     }
 }
     
-    
-
-
-// For Move coding conventions, see
-// https://docs.iota.org/developer/iota-101/move-overview/conventions
-
 
