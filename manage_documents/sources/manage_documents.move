@@ -20,24 +20,24 @@ module manage_documents::manage_documents {
     //TODO: implement better
     public fun create_document(ctx : &mut TxContext,
                                document_hash: vector<u8>,
-                               allowed_people : vector<Identity>,
+                               allowed_people : &vector<Identity>,
                                identificativo: String,
                                country_name : String, 
                                type_of_doc: String, 
                                clock: &Clock, 
                                is_current_version: bool, 
-                               expression_properties: VecMap<String, String>){
+                               expression_properties: &mut VecMap<String, String>){
 
         let workIRI = akn_ontology::work::new(
             country_name, 
             type_of_doc, 
             clock.timestamp_ms());
-        let expressionIRI = akn_ontology::expression::new(
+        let mut expressionIRI = akn_ontology::expression::new(
             is_current_version);
         if( !expression_properties.is_empty()){
             akn_ontology::expression::set_from_dictionary(
-                &mut expression_properties, 
-                &mut expressionIRI);
+                expression_properties, 
+                 &mut expressionIRI);
         };
         let doc = manage_documents::document::new(
             ctx, 
@@ -83,10 +83,10 @@ module manage_documents::manage_documents {
     // Save the new version of the document, within the same iter
     /// new body and new url are owned completely by the function
     public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, 
-                                people: vector<Identity>, //Bundle info
+                                people: &vector<Identity>, //Bundle info
                                 document_hash: vector<u8>, identificativo: String, //Document info
                                country_name : String,  type_of_doc: String, clock: &Clock, //Work info
-                               is_current_version: bool,  expression_properties: VecMap<String, String>){ //Expression info
+                               is_current_version: bool,  expression_properties: &mut VecMap<String, String>){ //Expression info
         
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);
@@ -100,11 +100,11 @@ module manage_documents::manage_documents {
             country_name, 
             type_of_doc, 
             clock.timestamp_ms());
-        let expressionIRI = akn_ontology::expression::new(
+        let mut expressionIRI = akn_ontology::expression::new(
             is_current_version);
         if( !expression_properties.is_empty()){
             akn_ontology::expression::set_from_dictionary(
-                &mut expression_properties, 
+                expression_properties, 
                 &mut expressionIRI);
         };
         let new_doc = manage_documents::document::new_version(
@@ -131,6 +131,7 @@ module manage_documents::manage_documents {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
@@ -139,11 +140,23 @@ module manage_documents::manage_documents {
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
 
-        intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
+        //definisci clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+        //create identity
+        intelligible_identity::intelligible_identity::new(
+            b"0xa7e57".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
         let first_allowed = test_scenario::take_shared<Identity>(scenario);
 
         //test to request access
-        test_scenario::next_tx(scenario, first_allowed.get_address());
+        test_scenario::next_tx(
+            scenario, 
+            object::id(
+                &first_allowed
+                ).to_address());
         {
             //estraggo il wrapper
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
@@ -157,13 +170,10 @@ module manage_documents::manage_documents {
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
         };
-        
-        //simple hot potato
-        assert!(first_allowed.institution() == b"First Allowed".to_string());
-        // Transfer the object back to the sender
-        transfer::public_transfer(first_allowed, admin);
+        test_scenario::return_shared(first_allowed);
         //drop dello scenario
         test_scenario::end(scenario_val);  
+        clock.destroy_for_testing();
     }
 
 
@@ -210,6 +220,7 @@ module manage_documents::manage_documents {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
@@ -218,12 +229,24 @@ module manage_documents::manage_documents {
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
         
-        intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
+        //define fake clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+
+        //create identity
+        intelligible_identity::intelligible_identity::new(
+            b"did:iota:0xa7e57".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
         let first_allowed = test_scenario::take_shared<Identity>(scenario);
 
-        let first_address = first_allowed.get_address();
         //test to request access
-        test_scenario::next_tx(scenario, first_allowed.get_address());
+        test_scenario::next_tx(
+            scenario, 
+            object::id(
+                &first_allowed
+                ).to_address());
         {
             //estraggo il wrapper
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
@@ -256,7 +279,9 @@ module manage_documents::manage_documents {
         };
 */
         //test to see the new doc
-        test_scenario::next_epoch(scenario, first_address);
+        test_scenario::next_epoch(scenario, object::id(
+                &first_allowed
+                ).to_address());
         test_scenario::next_tx(scenario, admin);
         {
             print(&b"Seconda richiesta all'oggetto".to_string());
@@ -271,8 +296,10 @@ module manage_documents::manage_documents {
             test_scenario::return_shared(wrapper2);
         };
         
+        test_scenario::return_shared(first_allowed);
         //drop dello scenario
         test_scenario::end(scenario_val);   
+        clock.destroy_for_testing();
     }
     
 

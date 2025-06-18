@@ -6,21 +6,16 @@ module intelligible_identity::intelligible_identity{
     use std::string::{String};
     use intelligible_identity::did_move::{DID};
 
-    //necessary wrap to interact with the bundle 
-    public struct MoveIdentity {
-        did: ID,
-    }
 
     //=== Contructors ===
     //constructor for admin identies
-    public fun new(did_address: String, clock: &Clock, ctx: &mut TxContext): MoveIdentity{
+    public fun new(did_address: String, clock: &Clock, ctx: &mut TxContext): ID{
         let did_doc : DID = intelligible_identity::did_move::new_from_address(did_address);
-        let did = iota_identity::identity::new(
+        iota_identity::identity::new(
             option::some(std::bcs::to_bytes(&did_doc)), 
             clock,
             ctx
-        );
-        MoveIdentity{ did }
+        )
     }
 
     //constructor for controlled identities

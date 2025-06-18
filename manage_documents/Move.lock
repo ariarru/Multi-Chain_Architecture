@@ -50,11 +50,6 @@ dependencies = [
   { id = "utils", name = "utils" },
 ]
 
-[move.toolchain-version]
-compiler-version = "0.11.4-beta"
-edition = "2024.beta"
-flavor = "iota"
-
 [[move.package]]
 id = "intelligible_identity"
 source = { local = "../intelligible_identity" }
@@ -71,3 +66,8 @@ source = { local = "../utils" }
 dependencies = [
   { id = "Iota", name = "Iota" },
 ]
+
+[move.toolchain-version]
+compiler-version = "0.11.4-beta"
+edition = "2024.beta"
+flavor = "iota"

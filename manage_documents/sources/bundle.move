@@ -14,9 +14,9 @@ module manage_documents::bundle{
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun new_bundle(ctx: &mut TxContext, document: Document, people: vector<Identity>){
+    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<Identity>){
         //confermato che siano di tipo identità creo un vettore di address per avere abilittà store
-        let people_addresses = vector<address>[];
+        let mut people_addresses = vector<address>[];
         let i = 0;
         let length = people.length();
         while(i < length){
@@ -30,7 +30,9 @@ module manage_documents::bundle{
                     id: object::new(ctx),
                     doc: document,
                     accessList : people_addresses, 
-        };    
+        };
+
+
         //'pubblica' l'oggetto
         transfer::share_object(instance)
         

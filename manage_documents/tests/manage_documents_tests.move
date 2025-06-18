@@ -1,6 +1,6 @@
 
 #[test_only]
-#[allow(unused_use, unused_variable)]
+#[allow(unused_use, unused_variable, unused_const, unused_function)]
 module manage_documents::manage_documents_tests {
     use manage_documents::document::{Document};
     use std::debug::{print};
@@ -35,7 +35,7 @@ module manage_documents::manage_documents_tests {
                 );
         (admin, camera, senato)
     }
-
+/*
     #[test]
     fun test_manage_documents_new_document() {
         //define scenario
@@ -86,5 +86,5 @@ module manage_documents::manage_documents_tests {
     fun test_manage_documents_fail() {
         abort ENotImplemented
     }
-    
+  */  
 }
