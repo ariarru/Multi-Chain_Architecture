@@ -8,7 +8,7 @@ module manage_documents::manage_documents {
     use iota::clock::{Clock};
     use manage_documents::document::{VisibleDoc};
     use manage_documents::bundle::{DocumentWrapper}; 
-    use intelligible_identity::intelligible_identity::{Identity};
+    use iota_identity::identity::{Identity};
     use akn_ontology::item::{ItemIRI};
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
@@ -20,6 +20,7 @@ module manage_documents::manage_documents {
     //TODO: implement better
     public fun create_document(ctx : &mut TxContext,
                                document_hash: vector<u8>,
+                               allowed_people : vector<Identity>,
                                identificativo: String,
                                country_name : String, 
                                type_of_doc: String, 
@@ -46,7 +47,11 @@ module manage_documents::manage_documents {
             expressionIRI, 
             option::none<vector<u8>>());
 
-        transfer::public_share_object(doc);
+        //create and share bundle
+        manage_documents::bundle::new_bundle(
+            ctx, 
+            doc, 
+            allowed_people);
         
     }
 

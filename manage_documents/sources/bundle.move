@@ -4,22 +4,32 @@ module manage_documents::bundle{
 
     use manage_documents::document::{Document, VisibleDoc};
     use std::string::{String};
-    use iota_identity::identity:{Identity};
+    use iota_identity::identity::{Identity};
 
     public struct DocumentWrapper has key{
         id: UID,
         doc: Document,
-        accessList: vector<Identity>,
+        accessList: vector<address>,
     }
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun new_bundle(ctx: &mut TxContext, document: Document, people: vector<Identity>) {
+    public fun new_bundle(ctx: &mut TxContext, document: Document, people: vector<Identity>){
+        //confermato che siano di tipo identità creo un vettore di address per avere abilittà store
+        let people_addresses = vector<address>[];
+        let i = 0;
+        let length = people.length();
+        while(i < length){
+            people_addresses.push_back(
+                iota_identity::identity::id(
+                    &people[i]
+                    ).to_address());
+        };
         //crea l'oggetto che li contiene
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
                     doc: document,
-                    accessList : people, 
+                    accessList : people_addresses, 
         };    
         //'pubblica' l'oggetto
         transfer::share_object(instance)
@@ -38,7 +48,7 @@ module manage_documents::bundle{
     }
 
     
-    public(package) fun get_list(bundle: &DocumentWrapper) : vector<Identity>{
+    public(package) fun get_list(bundle: &DocumentWrapper) : vector<address>{
         bundle.accessList
     }
 
@@ -49,7 +59,7 @@ module manage_documents::bundle{
         let lenght = bundle.accessList.length();
         while(i < lenght) {
             let singleId =  bundle.accessList.borrow(i);
-            if (singleId.get_address() == person) {
+            if (singleId == person) {
                 return true
             }
         };
