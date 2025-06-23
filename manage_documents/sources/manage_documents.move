@@ -144,12 +144,13 @@ module manage_documents::manage_documents {
         let clock = iota::clock::create_for_testing(
             test_scenario::ctx(scenario));
         //create identity
-        intelligible_identity::intelligible_identity::new(
-            b"0xa7e57".to_string(),
+        let id_address = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
             &clock,
             test_scenario::ctx(scenario), 
             );
-        let first_allowed = test_scenario::take_shared<Identity>(scenario);
+        let first_allowed = test_scenario::take_shared_by_id<Identity>(
+                                                    scenario,  id_address );
 
         //test to request access
         test_scenario::next_tx(
@@ -234,12 +235,12 @@ module manage_documents::manage_documents {
             test_scenario::ctx(scenario));
 
         //create identity
-        intelligible_identity::intelligible_identity::new(
-            b"did:iota:0xa7e57".to_string(),
+        let id_address = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
             &clock,
             test_scenario::ctx(scenario), 
             );
-        let first_allowed = test_scenario::take_shared<Identity>(scenario);
+        let first_allowed = test_scenario::take_shared_by_id<Identity>(scenario, id_address);
 
         //test to request access
         test_scenario::next_tx(
