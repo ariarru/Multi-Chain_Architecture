@@ -68,7 +68,6 @@ module utils::myutils{
 
         //controlla che sia tra 97 e 122 ascii oppure numero
         while(i < max) {
-
             if(bytes[i] >= 97 && bytes[i]<=122 || 
                 bytes[i] >= 48 && bytes[i]<=57) {} 
             else {
