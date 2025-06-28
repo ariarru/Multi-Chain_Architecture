@@ -2,18 +2,23 @@
 compiled_package_info:
   package_name: manage_documents
   address_alias_instantiation:
+    akn_ontology: "0000000000000000000000000000000000000000000000000000000000000000"
     intelligible_identity: "0000000000000000000000000000000000000000000000000000000000000000"
     iota: "0000000000000000000000000000000000000000000000000000000000000002"
+    iota_identity: "0000000000000000000000000000000000000000000000000000000000000000"
     manage_documents: "0000000000000000000000000000000000000000000000000000000000000000"
+    stardust: 000000000000000000000000000000000000000000000000000000000000107a
     std: "0000000000000000000000000000000000000000000000000000000000000001"
-  source_digest: F4ED98119E08579F40AE56829FBA5151FB674BE5213E0E363B42B3404A992F43
+    utils: "0000000000000000000000000000000000000000000000000000000000000000"
+  source_digest: FDD7DC2A95BE8F96E3D749779975AAFED8643091C0011525F252E966B449F6B5
   build_flags:
-    dev_mode: false
-    test_mode: false
+    dev_mode: true
+    test_mode: true
     generate_docs: false
+    save_disassembly: false
     install_dir: ~
     force_recompilation: false
-    lock_file: "./Move.lock"
+    lock_file: ~
     fetch_deps_only: false
     skip_fetch_latest_git_deps: false
     default_flavor: iota
@@ -28,5 +33,9 @@ compiled_package_info:
       lint: false
 dependencies:
   - Iota
+  - IotaIdentity
   - MoveStdlib
+  - Stardust
+  - akn_ontology
   - intelligible_identity
+  - utils
