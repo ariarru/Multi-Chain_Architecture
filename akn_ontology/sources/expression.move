@@ -90,8 +90,9 @@ module akn_ontology::expression{
         if(expression_properties.contains(&b"authoriality".to_string())){
             was_at_least_one = true;
             let (_key, auth) = expression_properties.remove(&b"authoriality".to_string());
+            let clean_str = utils::myutils::remove_white_spaces(&auth);
             akn_ontology::expression::set_authoriality(
-                auth,
+                clean_str,
                 expr);
         };
         if(expression_properties.contains(&b"is_current_version".to_string())){
@@ -111,17 +112,19 @@ module akn_ontology::expression{
         let separator : String = std::string::utf8(b"/");
         //required
         iri.append(separator);
+        let mut is_something_before =false;
 
         //append if present
         if(expression.human_lang_code.is_some()){
             let as_vec = expression.human_lang_code.to_vec();
             iri.append(as_vec[0]);
+            is_something_before = true;
         };
 
         //required fields
         if(!expression.is_current_version) iri.append(expression.char);
 
-        let mut is_something_before =false;
+        
 
         if(!expression.identifiers_list.is_empty()){
             iri.append(separator);

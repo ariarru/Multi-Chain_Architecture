@@ -1,11 +1,9 @@
 
 #[test_only]
 module utils::utils_tests{
-    // uncomment this line to import the module
     use utils::myutils;
     use std::debug::{print};
 
-    const ENotImplemented: u64 = 0;
 
     #[test]
     fun test_utils() {
@@ -24,11 +22,14 @@ module utils::utils_tests{
         print(&second_results);
     }
 
+    #[test]
+    fun test_white_spaces(){
+        let string = b"Ciao come stai?".to_string();
+        let no_space = utils::myutils::remove_white_spaces(&string);
+        assert!(no_space == b"Ciaocomestai?".to_string());
 
-    #[test, expected_failure(abort_code = ::utils::utils_tests::ENotImplemented)]
-    fun test_utils_fail() {
-        abort ENotImplemented
     }
+   
 }
 
 

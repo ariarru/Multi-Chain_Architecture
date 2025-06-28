@@ -83,11 +83,12 @@ module manage_documents::manage_documents {
     //====Functions to create new documents =====
     // Save the new version of the document, within the same iter
     /// new body and new url are owned completely by the function
-    public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, 
+    public fun save_new_version(parent_doc: &mut DocumentWrapper,  
                                 people: &vector<address>, //Bundle info
                                 document_hash: vector<u8>, identificativo: String, //Document info
-                               country_name : String,  type_of_doc: String, clock: &Clock, //Work info
-                               is_current_version: bool,  expression_properties: &mut VecMap<String, String>){ //Expression info
+                                country_name : String,  type_of_doc: String, clock: &Clock, //Work info
+                                is_current_version: bool,  expression_properties: &mut VecMap<String, String>, //Expression info
+                                ctx: &mut TxContext,){ 
         
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);

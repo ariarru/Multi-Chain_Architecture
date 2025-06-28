@@ -110,4 +110,8 @@ module manage_documents::document{
         }
     }
 
+    public fun aknIRI(doc: &Document): String {
+        akn_ontology::item::get_IRI(&doc.akn_id)
+    }
+
 }
