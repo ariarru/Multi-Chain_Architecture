@@ -122,9 +122,10 @@ module akn_ontology::expression{
         };
 
         //required fields
-        if(!expression.is_current_version) iri.append(expression.char);
-
-        
+        if(!expression.is_current_version){
+            iri.append(expression.char);
+            is_something_before = false;
+        };
 
         if(!expression.identifiers_list.is_empty()){
             iri.append(separator);
