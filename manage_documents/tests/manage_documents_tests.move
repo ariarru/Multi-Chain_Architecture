@@ -8,9 +8,12 @@ module manage_documents::manage_documents_tests {
     use iota::test_scenario;
     use iota::clock::Clock;
     use intelligible_identity::intelligible_identity;
+    use std::string::{String};
+    use manage_documents::bundle::{DocumentWrapper};
 
 
     const ENotImplemented: u64 = 0;
+    const ENotAuthorized : u64 = 410;
 
     const BasicSender : address = @0x7357;
 
@@ -35,56 +38,102 @@ module manage_documents::manage_documents_tests {
                 );
         (admin, camera, senato)
     }
-/*
+
     #[test]
     fun test_manage_documents_new_document() {
         //define scenario
-        let mut scenario = test_scenario::begin(BasicSender);
-        let scenario_ctx = test_scenario::ctx(&mut scenario);
+        let mut scenario_val = test_scenario::begin(BasicSender);
+        let scenario = &mut scenario_val;
         //define fake clock
-        let clock = iota::clock::create_for_testing(scenario_ctx);
+        let clock = iota::clock::create_for_testing(test_scenario::ctx(scenario));
         //define identities
-        let (admin, first_role, second_role) = create_identites(&clock, scenario_ctx);
+        let (admin, first_role, second_role) = create_identites(&clock, test_scenario::ctx(scenario));
         //make first document that is accessable to first_role
-        test_scenario::next_tx(&mut scenario, admin.to_address());
+        test_scenario::next_tx(scenario, admin.to_address());
         {
-            let people = vector[admin as Identity, first_role as Identity];
+            let people : vector<address> = vector[admin.to_address(), first_role.to_address()];
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
+            let mut empty_vec_map = iota::vec_map::empty<String, String>();
             manage_documents::manage_documents::create_document(
-                scenario_ctx, 
                 hash_doc, 
-                people,
+                &people,
                 b"S.1111".to_string(), 
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 &clock, 
                 true, 
-                expression_properties);
+                &mut empty_vec_map,
+                test_scenario::ctx(scenario));
         };
 
         //attemp document access as first_role
-
+        test_scenario::next_tx(scenario, first_role.to_address());
+        {
+            //estraggo il wrapper
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            assert!(manage_documents::bundle::is_allowed(&mut wrapper, &admin.to_address()), ENotAuthorized);
+            assert!(manage_documents::bundle::is_allowed(&mut wrapper, &first_role.to_address()), ENotAuthorized);
+            let visDoc = manage_documents::manage_documents::request_doc(&mut wrapper, test_scenario::ctx(scenario));
+            assert!(visDoc.visible_identifier() == b"S.1111".to_string());
+             //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper);
+        };
 
         //delete everything
         clock.destroy_for_testing();
-
+        test_scenario::end(scenario_val);
     }
 
-    #[test, expected_failure(abort_code = ::manage_documents::manage_documents_tests::ENotImplemented)]
+    #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
     fun test_manage_documents_new_document_fail() {
         //define scenario
+        let mut scenario_val = test_scenario::begin(BasicSender);
+        let scenario = &mut scenario_val;
+
         //define fake clock
+        let clock = iota::clock::create_for_testing(test_scenario::ctx(scenario));
         //define identities
-        let (admin, first_role, second_role) = create_identites();
-        //attemp document as second_role
+        let (admin, first_role, second_role) = create_identites(&clock, test_scenario::ctx(scenario));
+        //make first document that is accessable to first_role
+        test_scenario::next_tx(scenario, admin.to_address());
+        {
+            let people : vector<address> = vector[admin.to_address(), first_role.to_address()];
+            let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+            let hash_doc = std::hash::sha2_256(documento);
+            let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            manage_documents::manage_documents::create_document(
+                hash_doc, 
+                &people,
+                b"S.1111".to_string(), 
+                b"it".to_string(), 
+                b"draft".to_string(), 
+                &clock, 
+                true, 
+                &mut empty_vec_map,
+                test_scenario::ctx(scenario));
+        };
+
+        //attemp document access as second_role
+        test_scenario::next_tx(scenario, second_role.to_address());
+        {
+            //estraggo il wrapper
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            assert!(manage_documents::bundle::is_allowed(&mut wrapper, &admin.to_address()), ENotAuthorized);
+            assert!(manage_documents::bundle::is_allowed(&mut wrapper, &first_role.to_address()), ENotAuthorized);
+            let visDoc = manage_documents::manage_documents::request_doc(&mut wrapper, test_scenario::ctx(scenario));
+             //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper);
+        };
+
         //delete everything
         clock.destroy_for_testing();
+        test_scenario::end(scenario_val);
     }
 
     #[test, expected_failure(abort_code = ::manage_documents::manage_documents_tests::ENotImplemented)]
     fun test_manage_documents_fail() {
         abort ENotImplemented
     }
-  */  
+    
 }

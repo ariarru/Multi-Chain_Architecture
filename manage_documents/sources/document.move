@@ -6,8 +6,6 @@ module manage_documents::document{
     use akn_ontology::expression::{ExpressionIRI};
 
     // =========== Structs =============
-    
-    /*New version*/
     public struct Document has key,store{
         id:UID,
         identifier: String, //deve essere S.xxx o C.xxx
@@ -85,6 +83,9 @@ module manage_documents::document{
     public(package) fun identifier(doc: &Document): String {
         doc.identifier
     }
+    public fun visible_identifier(doc: &VisibleDoc): String {
+        doc.identifier
+    }
 
     public fun to_visible(doc: &Document): VisibleDoc{
         return VisibleDoc {
@@ -92,6 +93,20 @@ module manage_documents::document{
             identifier : doc.identifier,
             parent: doc.parent.get_with_default(vector[]),
             akn_id: akn_ontology::item::get_IRI(&doc.akn_id),
+        }
+    }
+
+    public fun hash(doc: &Document): vector<u8> {
+        doc.hash
+    }
+
+    public fun parent(doc: &Document): vector<u8>{
+        let has_parent = std::option::is_some<vector<u8>>(&doc.parent);
+
+        if (has_parent) {
+            *doc.parent.borrow()
+        } else {
+            vector<u8>[]
         }
     }
 

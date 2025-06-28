@@ -68,6 +68,14 @@ dependencies = [
 ]
 
 [move.toolchain-version]
-compiler-version = "0.11.4-beta"
+compiler-version = "1.2.2-rc"
 edition = "2024.beta"
 flavor = "iota"
+
+[env]
+
+[env.testnet]
+chain-id = "2304aa97"
+original-published-id = "0x5cd0ba2cb9dd845a57f3acc86fbb0f7fdf904ba04b0b0b3647709824dd6d9e60"
+latest-published-id = "0x5cd0ba2cb9dd845a57f3acc86fbb0f7fdf904ba04b0b0b3647709824dd6d9e60"
+published-version = "1"

@@ -1,10 +1,11 @@
-
-#[allow(lint(self_transfer), unused_use, unused_field)]
+#[allow(lint(self_transfer), unused_use, unused_field, unused_const)]
 module manage_documents::bundle{
 
     use manage_documents::document::{Document, VisibleDoc};
     use std::string::{String};
     use iota_identity::identity::{Identity};
+
+    const ENotAnIdentity : u64 = 999;
 
     public struct DocumentWrapper has key{
         id: UID,
@@ -14,16 +15,29 @@ module manage_documents::bundle{
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<Identity>){
-        //confermato che siano di tipo identità creo un vettore di address per avere abilittà store
+    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<address>){
+        //TODO: assert vector contains only Identity addresses
+        /*
+            
+            let mut people_addresses = vector<address>[];
+            let mut i = 0;
+            let length = people.length();
+            while(i < length){
+                assert(is_iota_identity(people[i]), ENotAnIdentity)
+                people_addresses.push_back(
+                    iota_identity::identity::id(
+                        &people[i]
+                        ).to_address());
+                i = i+1;
+            };
+        */
         let mut people_addresses = vector<address>[];
-        let i = 0;
+        let mut i = 0;
         let length = people.length();
         while(i < length){
             people_addresses.push_back(
-                iota_identity::identity::id(
-                    &people[i]
-                    ).to_address());
+                people[i]);
+            i = i+1;
         };
         //crea l'oggetto che li contiene
         let instance : DocumentWrapper = DocumentWrapper {
@@ -57,15 +71,7 @@ module manage_documents::bundle{
     // == Functions ==
     //check if person is within the allowed people list
     public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{
-        let i=0;
-        let lenght = bundle.accessList.length();
-        while(i < lenght) {
-            let singleId =  bundle.accessList.borrow(i);
-            if (singleId == person) {
-                return true
-            }
-        };
-        return false
+        return std::vector::contains(&bundle.accessList, person)
     }
 
 

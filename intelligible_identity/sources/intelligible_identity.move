@@ -6,7 +6,6 @@ module intelligible_identity::intelligible_identity{
     use std::string::{String};
     use intelligible_identity::did_move::{DID};
 
-
     //=== Contructors ===
     //constructor for admin identies
     public fun new(did_address: String, clock: &Clock, ctx: &mut TxContext): ID{

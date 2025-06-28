@@ -8,6 +8,7 @@ import { NANOS_PER_IOTA } from '@iota/iota-sdk/utils';
 const MY_ADDRESS = '0x4a3fa6d0379a30e2e156f9b43b1003ba5ea2a10edcffa7aa44a80e408d88ca88';
 
 
+
 // Function to convert NANOS to IOTA
 const balance = (balance) => {
     return Number.parseInt(balance.totalBalance) / Number(NANOS_PER_IOTA);
