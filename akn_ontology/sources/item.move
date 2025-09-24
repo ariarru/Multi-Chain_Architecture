@@ -17,7 +17,6 @@ module akn_ontology::item{
     }
 
     // == Contrutor ==
-    //TODO: questo deve essere o new only iri oppure creare tutto l'item, che però a questo punto è il document quindi no    
     public fun new(workIRI: WorkIRI, expressionIRI: ExpressionIRI, manifestationIRI: ManifestationIRI): ItemIRI{ 
         ItemIRI {
             work: workIRI,
