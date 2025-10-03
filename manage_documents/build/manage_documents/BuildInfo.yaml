@@ -2,20 +2,20 @@
 compiled_package_info:
   package_name: manage_documents
   address_alias_instantiation:
-    intelligible_identity: "0000000000000000000000000000000000000000000000000000000000000000"
+    akn_ontology: 4e8358b4d25016f999c0039ff786aa67f362df113566a7837c3c377c5f51eb20
+    intelligible_identity: e7598b401a44979f22f40addee0184bfe9d67eacca7ec59ef8da9efcd45e384c
     iota: "0000000000000000000000000000000000000000000000000000000000000002"
+    iota_identity: 222741bbdff74b42df48a7b4733185e9b24becb8ccfbafe8eac864ab4e4cc555
     manage_documents: "0000000000000000000000000000000000000000000000000000000000000000"
     std: "0000000000000000000000000000000000000000000000000000000000000001"
-  source_digest: F4ED98119E08579F40AE56829FBA5151FB674BE5213E0E363B42B3404A992F43
+    utils: 578e0e09c462484af4a67ebe78a9149b308ac1cc294c60e2728155e91f30e4f8
+  source_digest: DAACA29AFAD14F7A3270F765FB88B987838AE381299562E3B1FC704B043BDD00
   build_flags:
-    dev_mode: false
-    test_mode: false
     dev_mode: false
     test_mode: false
     generate_docs: false
     install_dir: ~
     force_recompilation: false
-    lock_file: "./Move.lock"
     lock_file: "./Move.lock"
     fetch_deps_only: false
     skip_fetch_latest_git_deps: false

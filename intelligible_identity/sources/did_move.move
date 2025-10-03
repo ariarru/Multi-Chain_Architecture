@@ -17,8 +17,6 @@ module intelligible_identity::did_move{
     // indirizzo base did document:
     // did:iota:[network]:0x[64 caratteri esadecimali]
    
-   
-
     //DID stands fro Decentralized Identifier
     public struct DID has drop{
         iota_did: String,       //iota-did = "did:iota:" iota-specific-idstring
