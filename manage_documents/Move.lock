@@ -2,34 +2,80 @@
 
 [move]
 version = 3
-manifest_digest = "9AFF1D66D4F81F238DCB4628C1D7D3BB93940D3C89860E6A27D991042EA0F650"
-deps_digest = "3C4103934B1E040BB6B23F1D610B4EF9F2F1166A50A104EADCF77467C004C600"
+manifest_digest = "6D3EE6C8B8EC2E54365D9AB249572DB82677D7248DD2D9253FE26FF9AAAC11A3"
+deps_digest = "060AD7E57DFB13104F21BE5F5C3759D03F0553FC3229247D9A7A6B45F50D03A3"
 dependencies = [
   { id = "Iota", name = "Iota" },
+  { id = "akn_ontology", name = "akn_ontology" },
   { id = "intelligible_identity", name = "intelligible_identity" },
 ]
 
 [[move.package]]
 id = "Iota"
-source = { git = "https://github.com/iotaledger/iota.git", rev = "testnet", subdir = "crates/iota-framework/packages/iota-framework" }
+source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/iota-framework" }
 
 dependencies = [
   { id = "MoveStdlib", name = "MoveStdlib" },
 ]
 
 [[move.package]]
+id = "IotaIdentity"
+source = { git = "https://github.com/iotaledger/identity.git", rev = "658b6b5656135c69b2908ce33b22fa2f6aa0f031", subdir = "identity_iota_core/packages/iota_identity" }
+
+dependencies = [
+  { id = "Iota", name = "Iota" },
+  { id = "MoveStdlib", name = "MoveStdlib" },
+  { id = "Stardust", name = "Stardust" },
+]
+
+[[move.package]]
 id = "MoveStdlib"
-source = { git = "https://github.com/iotaledger/iota.git", rev = "testnet", subdir = "crates/iota-framework/packages/move-stdlib" }
+source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/move-stdlib" }
+
+[[move.package]]
+id = "Stardust"
+source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/stardust" }
+
+dependencies = [
+  { id = "Iota", name = "Iota" },
+  { id = "MoveStdlib", name = "MoveStdlib" },
+]
+
+[[move.package]]
+id = "akn_ontology"
+source = { local = "../akn_ontology" }
+
+dependencies = [
+  { id = "Iota", name = "Iota" },
+  { id = "utils", name = "utils" },
+]
 
 [[move.package]]
 id = "intelligible_identity"
 source = { local = "../intelligible_identity" }
 
 dependencies = [
+  { id = "IotaIdentity", name = "IotaIdentity" },
+  { id = "utils", name = "utils" },
+]
+
+[[move.package]]
+id = "utils"
+source = { local = "../utils" }
+
+dependencies = [
   { id = "Iota", name = "Iota" },
 ]
 
 [move.toolchain-version]
-compiler-version = "0.11.4-beta"
+compiler-version = "1.2.2-rc"
 edition = "2024.beta"
 flavor = "iota"
+
+[env]
+
+[env.testnet]
+chain-id = "2304aa97"
+original-published-id = "0xefb57b389f64f773ae348315a05fb3f0090128fb0859d834dd1948a1775f636b"
+latest-published-id = "0xefb57b389f64f773ae348315a05fb3f0090128fb0859d834dd1948a1775f636b"
+published-version = "1"

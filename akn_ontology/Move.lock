@@ -2,7 +2,7 @@
 
 [move]
 version = 3
-manifest_digest = "32C400F7150CC4E2015FEE74C6C640FF8C3293BA31EC6DAC8FC46A639ECFC15E"
+manifest_digest = "EF3875B504890714739324EF52356B579CC603B55E19D47E16BD262BB5640249"
 deps_digest = "3C4103934B1E040BB6B23F1D610B4EF9F2F1166A50A104EADCF77467C004C600"
 dependencies = [
   { id = "Iota", name = "Iota" },
@@ -11,7 +11,7 @@ dependencies = [
 
 [[move.package]]
 id = "Iota"
-source = { git = "https://github.com/iotaledger/iota.git", rev = "testnet", subdir = "crates/iota-framework/packages/iota-framework" }
+source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/iota-framework" }
 
 dependencies = [
   { id = "MoveStdlib", name = "MoveStdlib" },
@@ -19,7 +19,7 @@ dependencies = [
 
 [[move.package]]
 id = "MoveStdlib"
-source = { git = "https://github.com/iotaledger/iota.git", rev = "testnet", subdir = "crates/iota-framework/packages/move-stdlib" }
+source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/move-stdlib" }
 
 [[move.package]]
 id = "utils"
@@ -30,9 +30,17 @@ dependencies = [
 ]
 
 [move.toolchain-version]
-compiler-version = "0.11.4-beta"
+compiler-version = "1.2.2-rc"
 edition = "2024.beta"
 flavor = "iota"
+
+[env]
+
+[env.testnet]
+chain-id = "2304aa97"
+original-published-id = "0xf1b6a5ac8fb1a7fae5dba62256029cf336103f0689dfb2ffa2cd0622b3c39d06"
+latest-published-id = "0xf1b6a5ac8fb1a7fae5dba62256029cf336103f0689dfb2ffa2cd0622b3c39d06"
+published-version = "1"
 
 [env]
 

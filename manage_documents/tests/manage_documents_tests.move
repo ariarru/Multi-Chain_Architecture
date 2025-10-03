@@ -1,9 +1,16 @@
 
 #[test_only]
-#[allow(unused_use, unused_variable)]
+#[allow(unused_use, unused_variable, unused_const, unused_function)]
 module manage_documents::manage_documents_tests {
     use manage_documents::document::{Document};
     use std::debug::{print};
+    use iota_identity::identity::{Identity};
+    use iota::test_scenario;
+    use iota::clock::Clock;
+    use intelligible_identity::intelligible_identity;
+    use std::string::{String};
+    use manage_documents::bundle::{DocumentWrapper};
+
 
     const ENotImplemented: u64 = 0;
     const ENotAuthorized : u64 = 410;
@@ -197,7 +204,7 @@ module manage_documents::manage_documents_tests {
             assert!(new_wrapper.get_doc().hash() == hash_doc, EWrongImplementation);
             //print(&new_wrapper.get_doc().aknIRI());
             let mut iri_str = b"/akn/it/bill/0/lat/testingpublisher.".to_string();
-            iri_str.append(std::string::utf8(b"dba72804cc9504a82bbaa13ed4a83a0e2c6219d7e45125cf57fd10cbab957a97")); //id address of the document
+            iri_str.append(std::string::utf8(b"dba72804cc9504a82bbaa13ed4a83a0e2c6219d7e45125cf57fd10cbab957a97"));
             assert!(new_wrapper.get_doc().aknIRI() == iri_str, EWrongImplementation);
             
             

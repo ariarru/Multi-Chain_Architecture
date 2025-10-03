@@ -68,7 +68,6 @@ module utils::myutils{
 
         //controlla che sia tra 97 e 122 ascii oppure numero
         while(i < max) {
-
             if(bytes[i] >= 97 && bytes[i]<=122 || 
                 bytes[i] >= 48 && bytes[i]<=57) {} 
             else {
@@ -126,7 +125,7 @@ module utils::myutils{
     }
 
 
-    //conver string into u64
+    //convert string into u64
     public fun string_to_u64(s: &String): Option<u64> {
         let bytes = std::string::as_bytes(s);
         let mut value: u64 = 0;
@@ -163,6 +162,39 @@ module utils::myutils{
             return option::some(false)
         };
         option::none()
+    }
+
+    //remove white spaces 
+    public fun remove_white_spaces(str: &String) : String{
+        //prendi tutti i bytes
+        let bytes: &vector<u8> = str.as_bytes();
+        let mut results_token : vector<String> = vector[];
+        let mut i = 0;
+        let mut first = 0;
+        //some white space numbers
+        let spaces = vector<u8>[32, 9, 10, 13]; //space, tab, line feed, carriage return
+        let max = bytes.length();
+        //cicla per tutti i bytes
+        while(i < max) {
+            //se sono un white space allora aggiugi a results, token con split
+            if(spaces.contains(&bytes[i])){
+                results_token.push_back(str.substring(first, i));
+                first = i + 1;
+            };
+            i =  i + 1;
+        };
+        results_token.push_back(str.substring(first, max));
+
+        //concatenate final string
+        let mut finalStr = results_token.remove(0);
+        let new_length = results_token.length();
+        let mut s=0;
+        while(s < new_length){
+            finalStr.append(results_token.remove(0));
+            s=s+1;
+        };
+        
+        finalStr
     }
 
 }

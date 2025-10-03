@@ -1,30 +1,60 @@
 
 /// Module: manage_documents
+/// Lettura e salvataggio delle nuove versioni del DDL (contenuto del document wrapper)
 #[allow(unused_use, unused_variable, unused_const)]
 module manage_documents::manage_documents {
 
     use std::string::{String};
-    use manage_documents::ddl::{VisibleDoc};
+    use iota::clock::{Clock};
+    use manage_documents::document::{VisibleDoc};
     use manage_documents::bundle::{DocumentWrapper}; 
-    use intelligible_identity::intelligible_identity::{Identity};
-
+    use iota_identity::identity::{Identity};
+    use akn_ontology::item::{ItemIRI};
+    use akn_ontology::work::{WorkIRI};
+    use akn_ontology::expression::{ExpressionIRI};
+    use iota::vec_map::{VecMap};
 
     const EAccessNotAllowed: u64 = 401;
+    const EWrongDocImplementation : u64 = 405;
 
-    //init -> eseguita ogni volta che pubblico un pacchetto
-    // mi serve solo per fase di testing
-    //TODO: sostituire con l'effettiva funzione
-    fun init(ctx: &mut TxContext){
-     
-        let doc = manage_documents::ddl::new_empty_doc(ctx);
-        //creo doc vuoto con indirizzi decisi da me
+    // == Create a new Document ==
+    //TODO: implement better
+    public fun create_document(document_hash: vector<u8>,
+                               allowed_people : &vector<address>,
+                               identificativo: String,
+                               country_name : String, 
+                               type_of_doc: String, 
+                               clock: &Clock, 
+                               is_current_version: bool, 
+                               expression_properties: &mut VecMap<String, String>,
+                               ctx : &mut TxContext){
+
+        let workIRI = akn_ontology::work::new(
+            country_name, 
+            type_of_doc, 
+            clock.timestamp_ms());
+        let mut expressionIRI = akn_ontology::expression::new(
+            is_current_version);
+        if( !expression_properties.is_empty()){
+            akn_ontology::expression::set_from_dictionary(
+                expression_properties, 
+                 &mut expressionIRI);
+        };
+        let doc = manage_documents::document::new(
+            ctx, 
+            identificativo, 
+            document_hash, 
+            workIRI, 
+            expressionIRI, 
+            option::none<vector<u8>>());
+
+        //create and share bundle
         manage_documents::bundle::new_bundle(
-        ctx,
-        doc, 
-        vector[]);
+            ctx, 
+            doc, 
+            allowed_people);
+        
     }
-
-    //think about capability pattern
 
     // ==== Getters - Request access =========
     //check access to the doc
@@ -46,23 +76,47 @@ module manage_documents::manage_documents {
         //Zero Trust Policy
         assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
         
-        //se tutto ok chiedo il body
+        //se tutto ok chiedo il documento
         manage_documents::bundle::get_visible(docWrapper)    
     }
 
     //====Functions to create new documents =====
     // Save the new version of the document, within the same iter
     /// new body and new url are owned completely by the function
-    public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, new_body: String, new_url: String, people: vector<Identity>) { 
+    public fun save_new_version(parent_doc: &mut DocumentWrapper,  
+                                people: &vector<address>, //Bundle info
+                                document_hash: vector<u8>, identificativo: String, //Document info
+                                country_name : String,  type_of_doc: String, clock: &Clock, //Work info
+                                is_current_version: bool,  expression_properties: &mut VecMap<String, String>, //Expression info
+                                ctx: &mut TxContext,){ 
+        
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);
-
         //Zero Trust Policy
         assert!(manage_documents::bundle::is_allowed(parent_doc, &sender), EAccessNotAllowed);
         //get ref old version
         let old_doc = parent_doc.get_doc();
 
-        let new_doc = manage_documents::ddl::new_version(ctx, old_doc, new_body, new_url);    
+        //build components for new item
+        let workIRI = akn_ontology::work::new(
+            country_name, 
+            type_of_doc, 
+            clock.timestamp_ms());
+        let mut expressionIRI = akn_ontology::expression::new(
+            is_current_version);
+        if( !expression_properties.is_empty()){
+            akn_ontology::expression::set_from_dictionary(
+                expression_properties, 
+                &mut expressionIRI);
+        };
+        let new_doc = manage_documents::document::new_version(
+            ctx,
+            identificativo,
+            document_hash,
+            workIRI,
+            expressionIRI,
+            old_doc
+        );    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
         ctx,
@@ -75,10 +129,11 @@ module manage_documents::manage_documents {
 
     // === Tests ===
     #[test]
-    fun test_document_access() {
+    fun test_create_document() {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
@@ -86,16 +141,95 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
-        
-        let first_allowed  = intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
 
+        //definisci clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+        //create identity
+        let first_allowed = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
+        //create empty vecmap
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        //create allowed people vector
+        let vec_people = vector<address>[first_allowed.to_address()];
+        //create and share document
+        manage_documents::manage_documents::create_document(
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            &vec_people, 
+            b"C.123".to_string(), 
+            b"it".to_string(), 
+            b"bill".to_string(), 
+            &clock, 
+            true, 
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario));
 
+       
         //test to request access
-        test_scenario::next_tx(scenario, first_allowed.get_address());
+        test_scenario::next_tx(
+            scenario, 
+           first_allowed.to_address());
+        {
+            //estraggo il wrapper
+            let wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            assert!(wrapper.get_doc().hash() == b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+                    EWrongDocImplementation);
+
+            //return l'oggetto estratto alla object pool
+            test_scenario::return_shared(wrapper)
+        };
+        //drop dello scenario
+        test_scenario::end(scenario_val);  
+        clock.destroy_for_testing();
+    }
+
+    #[test]
+    fun test_document_access() {
+        //utilizzo uno scenari per fare il mock del context
+        use iota::test_scenario;
+        use std::debug::{print};
+        use iota::clock;
+
+        //definisco indirizzi per simulare utenti
+        let admin  : address= @0xA151;
+
+        //definisco lo scenario
+        let mut scenario_val = test_scenario::begin(admin);
+        let scenario = &mut scenario_val;
+
+        //definisci clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+        //create identity
+        let first_allowed = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
+        //create empty vecmap
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        //create allowed people vector
+        let vec_people = vector<address>[first_allowed.to_address()];
+        //create and share document
+        manage_documents::manage_documents::create_document(
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            &vec_people, 
+            b"C.123".to_string(), 
+            b"it".to_string(), 
+            b"bill".to_string(), 
+            &clock, 
+            true, 
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario));
+
+       
+        //test to request access
+        test_scenario::next_tx(
+            scenario, 
+           first_allowed.to_address());
         {
             //estraggo il wrapper
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
@@ -103,19 +237,16 @@ module manage_documents::manage_documents {
             let result = request_access_doc(
                 &mut wrapper, 
                 test_scenario::ctx(scenario));
-            print(&b"Richiesta di accedere al doc con first_allowed".to_string());
-            print(&result);
+            //print(&b"Richiesta di accedere al doc con first_allowed".to_string());
+            //print(&result);
+            assert!(result, EAccessNotAllowed);
 
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
         };
-        
-        //simple hot potato
-        assert!(first_allowed.institution() == b"First Allowed".to_string());
-        // Transfer the object back to the sender
-        transfer::public_transfer(first_allowed, admin);
         //drop dello scenario
         test_scenario::end(scenario_val);  
+        clock.destroy_for_testing();
     }
 
 
@@ -124,20 +255,40 @@ module manage_documents::manage_documents {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
         let eve : address = @0xE6E;
-        
-        //caso super base
 
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
+        //create clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+        //create identity
+        let first_allowed = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
+        //create empty vecmap
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        //create allowed people vector
+        let vec_people = vector<address>[first_allowed.to_address()];
+        //create and share document
+        manage_documents::manage_documents::create_document(
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            &vec_people, 
+            b"C.123".to_string(), 
+            b"it".to_string(), 
+            b"bill".to_string(), 
+            &clock, 
+            true, 
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario));
+
         
 
         //test to request access
@@ -157,7 +308,8 @@ module manage_documents::manage_documents {
 
         //drop dello scenario
         test_scenario::end(scenario_val);
-        
+        clock.destroy_for_testing();
+
     }
 
 
@@ -166,6 +318,7 @@ module manage_documents::manage_documents {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
@@ -173,15 +326,37 @@ module manage_documents::manage_documents {
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
         
-        let first_allowed  : Identity = intelligible_identity::intelligible_identity::new(test_scenario::ctx(scenario), b"First Allowed".to_string());
-        let first_address = first_allowed.get_address();
+        //define fake clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+
+        //create identity
+        let first_allowed = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
+        //create empty vecmap
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        //create allowed people vector
+        let vec_people = vector<address>[first_allowed.to_address(), admin];
+        //create and share document
+        manage_documents::manage_documents::create_document(
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            &vec_people, 
+            b"C.123".to_string(), 
+            b"it".to_string(), 
+            b"bill".to_string(), 
+            &clock, 
+            true, 
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario));
+
         //test to request access
-        test_scenario::next_tx(scenario, first_allowed.get_address());
+        test_scenario::next_tx(
+            scenario, 
+           first_allowed.to_address());
         {
             //estraggo il wrapper
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
@@ -189,48 +364,34 @@ module manage_documents::manage_documents {
             let result = request_doc(
                 &mut wrapper, 
                 test_scenario::ctx(scenario));
-            print(&b"Richiesta di ottenere al doc con first_allowed".to_string());
-            print(&result);
+            //print(&b"Richiesta di ottenere al doc con first_allowed".to_string());
+            //print(&result);
+            assert!(result.visible_identifier() == b"C.123".to_string(), EWrongDocImplementation);
 
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
         };
 
-
-        //test to save new doc
-        test_scenario::next_tx(scenario, first_allowed.get_address());
-        {
-            //estraggo il wrapper
-            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
-            //richiedo di avere il doc
-            save_new_version(
-                &mut wrapper, 
-                test_scenario::ctx(scenario), 
-                b"this is my new body".to_string(), 
-                b"{new}{date}{url}".to_string(), 
-                vector[first_allowed]);
-            //return l'oggetto estratto alla object pool
-            test_scenario::return_shared(wrapper);
-        };
-
         //test to see the new doc
-        test_scenario::next_epoch(scenario, first_address);
+        test_scenario::next_epoch(
+            scenario, 
+           first_allowed.to_address());
         test_scenario::next_tx(scenario, admin);
         {
-            print(&b"Seconda richiesta all'oggetto".to_string());
             //estraggo il wrapper
             let mut wrapper2 = test_scenario::take_shared<DocumentWrapper>(scenario);
             //richiedo di avere il doc
             let result = request_doc(
                 &mut wrapper2, 
                 test_scenario::ctx(scenario));
-            print(&result);
+            assert!(result.visible_identifier()==b"C.123".to_string(), EWrongDocImplementation);
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper2);
         };
         
         //drop dello scenario
         test_scenario::end(scenario_val);   
+        clock.destroy_for_testing();
     }
     
 
@@ -239,6 +400,7 @@ module manage_documents::manage_documents {
         //utilizzo uno scenari per fare il mock del context
         use iota::test_scenario;
         use std::debug::{print};
+        use iota::clock;
 
         //definisco indirizzi per simulare utenti
         let admin  : address= @0xA151;
@@ -246,16 +408,35 @@ module manage_documents::manage_documents {
         let other : address = @0xB0B;
         let eve : address = @0xE6E;
 
-        //caso super base
-
         //definisco lo scenario
         let mut scenario_val = test_scenario::begin(admin);
         let scenario = &mut scenario_val;
-        //first transaction to emulate module initialization
-        {
-            init(test_scenario::ctx(scenario));
-        };
-        
+
+        //define fake clock
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+
+        //create identity
+        let first_allowed = intelligible_identity::intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+            );
+        //create empty vecmap
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        //create allowed people vector
+        let vec_people = vector<address>[first_allowed.to_address()];
+        //create and share document
+        manage_documents::manage_documents::create_document(
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            &vec_people, 
+            b"C.123".to_string(), 
+            b"it".to_string(), 
+            b"bill".to_string(), 
+            &clock, 
+            true, 
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario));
         
         //test to request access
         test_scenario::next_tx(scenario, eve);
@@ -264,8 +445,8 @@ module manage_documents::manage_documents {
             let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
             //richiedo di avere il doc
             let result = request_doc(&mut wrapper, test_scenario::ctx(scenario));
-            print(&b"Richiesta di ottenere al doc con Eve".to_string()); //it doesnt print anything because it aborts
-            print(&result);
+            //print(&b"Richiesta di ottenere al doc con Eve".to_string()); //it doesnt print anything because it aborts
+            //print(&result);
 
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
@@ -273,6 +454,8 @@ module manage_documents::manage_documents {
         
         //drop dello scenario
         test_scenario::end(scenario_val);
+        clock.destroy_for_testing();
+
     }
 }
 

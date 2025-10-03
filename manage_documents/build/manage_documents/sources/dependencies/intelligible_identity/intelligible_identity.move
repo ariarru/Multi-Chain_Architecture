@@ -1,29 +1,35 @@
 
 /// Module: intelligible_identity
+#[allow(unused_field)]
 module intelligible_identity::intelligible_identity{
+    use iota::clock::Clock;
     use std::string::{String};
+    use intelligible_identity::did_move::{DID};
 
-    public struct Identity has key, store{
-        id: UID,
-        institution: String,
+    //=== Contructors ===
+    //constructor for admin identies
+    public fun new(did_address: String, clock: &Clock, ctx: &mut TxContext): ID{
+        let did_doc : DID = intelligible_identity::did_move::new_from_address(did_address);
+        iota_identity::identity::new(
+            option::some(std::bcs::to_bytes(&did_doc)), 
+            clock,
+            ctx
+        )
     }
 
-    public fun new(ctx: &mut TxContext, institution_name: String) : Identity{
-        return Identity{
-            id: object::new(ctx),
-            institution: institution_name,
-        }
-    }
-
-    // === Getters ====
-    public fun institution(identity : &Identity) : String{
-        identity.institution
-    }
-
-    public fun get_address(identity : &Identity) : address {
-        identity.id.to_address()
+    //constructor for controlled identities
+    public fun new_controlled(did_address: String, clock: &Clock, ctx: &mut TxContext): ID{
+        let did_doc : DID = intelligible_identity::did_move::new_from_address(did_address);
+        iota_identity::identity::new_with_controller(
+            option::some(std::bcs::to_bytes(&did_doc)), 
+            tx_context::sender(ctx), //restricting power
+            true, 
+            clock, 
+            ctx)
     }
 }
+    
+    
 
 
 // For Move coding conventions, see

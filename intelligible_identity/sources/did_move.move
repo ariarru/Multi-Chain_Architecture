@@ -54,7 +54,7 @@ module intelligible_identity::did_move{
             instance = DID {
                         iota_did: parts[0],
                         iota_network: option::none<u8>(),
-                        iota_tag :myutils::sum_bytes_u32(parts[2].as_bytes()),
+                        iota_tag :myutils::sum_bytes_u32(parts[1].as_bytes()),
                         metadata: b"".to_string(),
                     };
         };
@@ -116,7 +116,7 @@ module intelligible_identity::did_move{
 
         //check and assert iota-specific-idstring
         if(tokens.length() > 1){ 
-            assert!(myutils::check_lowercase(tokens[0]), EWrongNetwork); //iota-network
+            assert!(myutils::check_is_hex(tokens[0]), EWrongNetwork); //iota-network
             //check tag
             check_tag(tokens[1]);
             //TODO: per farlo corretto e completo, dovrei inserire un controllo sul fatto che sia l'address di un'identity
@@ -125,7 +125,7 @@ module intelligible_identity::did_move{
             returns.push_back(tokens[1]);
         } else if(tokens.length() != 0){
             //means iota-specific-idstring has only tag
-            assert!(myutils::check_lowercase(tokens[0]), EWrongTag); 
+            assert!(myutils::check_is_hex(tokens[0]), EWrongTag); 
             //check tag
             check_tag(tokens[0]);
             returns.push_back(tokens[0]);
