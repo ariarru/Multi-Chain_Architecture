@@ -14,8 +14,8 @@ module akn_ontology::expression{
     public struct ExpressionIRI has copy, store, drop{
         human_lang_code: Option<String>,
         char: String,
-        identifiers_list : vector<String>, //se qui c'è il tempo devo modificare un sacco di cose
-        content_spec_date: Option<u64>, //forse da cambiare in String
+        identifiers_list : vector<String>,                  //se qui c'è il tempo devo modificare un sacco di cose
+        content_spec_date: Option<u64>,                     //forse da cambiare in String
         authoriality: Option<String>,
         is_current_version : bool
     }

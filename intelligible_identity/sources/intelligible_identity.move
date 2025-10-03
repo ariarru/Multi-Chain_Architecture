@@ -6,6 +6,7 @@ module intelligible_identity::intelligible_identity{
     use std::string::{String};
     use intelligible_identity::did_move::{DID};
 
+
     //=== Contructors ===
     //constructor for admin identies
     public fun new(did_address: String, clock: &Clock, ctx: &mut TxContext): ID{
@@ -29,10 +30,4 @@ module intelligible_identity::intelligible_identity{
     }
 }
     
-    
-
-
-// For Move coding conventions, see
-// https://docs.iota.org/developer/iota-101/move-overview/conventions
-
 

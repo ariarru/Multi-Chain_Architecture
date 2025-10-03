@@ -17,11 +17,7 @@ module akn_ontology::akn_ontology_tests{
     // === Work Tests ===
     #[test]
     fun test_work_create_basic() {
-        /*let admin  : address= @0xA151;
-        let mut scenario_val = test_scenario::begin(admin);
-        let scenario = &mut scenario_val; 
-        let clock = clock::create_for_testing(test_scenario::ctx(scenario));
-        let now = clock.timestamp_ms(); */
+      
         let now = 1747757776332;
         let work = work::new(
             b"it".to_string(), 
@@ -35,23 +31,12 @@ module akn_ontology::akn_ontology_tests{
         //print(&work.get_IRI());
         assert!(work.get_IRI() == b"/akn/it/act/2025-05-20".to_string(), EWrongIRI)
 
-        /*
-        clock.destroy_for_testing();
-        //drop dello scenario
-        test_scenario::end(scenario_val);*/
+       
     }
 
     #[test]
     fun test_work_create_complex() {
-        /*
-        let admin  : address= @0xA151;
-        let mut scenario_val = test_scenario::begin(admin);
-        let scenario = &mut scenario_val;
         
-        let clock = clock::create_for_testing(test_scenario::ctx(scenario));
-
-        let now = clock.timestamp_ms();
-        */
         let now = 1747757776332;
         let mut work = work::new(
             b"ke".to_string(), 
@@ -79,10 +64,7 @@ module akn_ontology::akn_ontology_tests{
         //print(&work.get_IRI());
         assert!(work.get_IRI() == b"/akn/ke/act/decree/MinistryForeignAffairs/2025-05-20/3".to_string(), EWrongIRI);
 
-        /*
-        clock.destroy_for_testing();
-        //drop dello scenario
-        test_scenario::end(scenario_val);*/
+       
     }
 
      #[test]
@@ -308,11 +290,6 @@ module akn_ontology::akn_ontology_tests{
         assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@2004-07-21/CIRSFID/2011-07-15.akn".to_string(), EWrongIRI);
     }
 
-    /*
-    #[test, expected_failure(abort_code = ::akn_ontology::akn_ontology_tests::ENotImplemented)]
-    fun test_akn_ontology_fail() {
-        abort ENotImplemented
-    }
-    */
+    
 }
 

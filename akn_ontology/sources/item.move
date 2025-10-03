@@ -8,16 +8,16 @@ module akn_ontology::item{
 
 
     //TODO: probably all the check referred to metadata are to be done off-chain
+
     public struct ItemIRI has drop, store{
         work: WorkIRI,
         expression: ExpressionIRI,
-        component: Option<String>, //TODO: define and implement
-        portions: vector<String>, //TODO: define and implement
+        component: Option<String>,              //TODO: define and implement
+        portions: vector<String>,               //TODO: define and implement
         manifestation: ManifestationIRI
     }
 
     // == Contrutor ==
-    //TODO: questo deve essere o new only iri oppure creare tutto l'item, che però a questo punto è il document quindi no    
     public fun new(workIRI: WorkIRI, expressionIRI: ExpressionIRI, manifestationIRI: ManifestationIRI): ItemIRI{ 
         ItemIRI {
             work: workIRI,

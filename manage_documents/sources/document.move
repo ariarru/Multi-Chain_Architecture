@@ -14,11 +14,11 @@ module manage_documents::document{
         parent: Option<vector<u8>>,
     }
 
-    //Ciò del documento che può essere restituito a chi lo vuol vedere
+    //Ciò del documento che può essere restituito               a chi lo vuol vedere
     public struct VisibleDoc has copy, drop{
-        identifier: String,         //identificativo del DDL
-        parent: vector<u8>,         //riferimento al genitore
-        akn_id: String,     //url riferimento
+        identifier: String,                                     //identificativo del DDL
+        parent: vector<u8>,                                     //riferimento al genitore
+        akn_id: String,                                         //url riferimento
     }
 
     // === Constructors ===
@@ -29,8 +29,12 @@ module manage_documents::document{
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
-        let manifestation = akn_ontology::manifestation::new(item_id.to_address().to_string());
-        let akn= akn_ontology::item::new(akn_work, akn_expression, manifestation);
+        let manifestation = akn_ontology::manifestation
+                                        ::new(item_id.to_address().to_string());
+        let akn= akn_ontology::item::new(
+            akn_work, 
+            akn_expression, 
+            manifestation);
         //create the new document
         Document {
             id : item_id,

@@ -8,7 +8,7 @@ module utils::utils_tests{
     #[test]
     fun test_utils() {
         let string = b"ciao".to_string();
-        let str_w_dot = b"belle:Ari:e-Betta".to_string();
+        let str_w_dot = b"pippo:Pluto:e-Paperino".to_string();
         let results = myutils::split(
             string, 
             105 );

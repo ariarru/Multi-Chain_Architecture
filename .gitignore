@@ -1,3 +1,3 @@
 node_modules
 iota_identity/target/debug
-manage_documents/build/*
+manage_documents/build

@@ -1,6 +1,8 @@
 /// L'idea è creare un corrispettivo del DID Document addsress
 /// controllare qui che sia corretto ed eventualmente 
 /// produrne una sorta di interfaccia da utilizzare nei documenti
+// indirizzo base did document:
+// did:iota:[network]:0x[64 caratteri esadecimali]
 #[allow(unused_use, unused_field)]
 module intelligible_identity::did_move{
 
@@ -14,11 +16,7 @@ module intelligible_identity::did_move{
 
     // indirizzo base did document:
     // did:iota:[network]:0x[64 caratteri esadecimali]
-    // did:iota:main:0xe4edef97da1257e83cbeb49159cfdd2da6ac971ac447f233f8439cf29376ebfe
-    //              :507265736964656E74654D6174746172656C6C6141646D696E
-    //              :507265736964656E74654D6174746172656C6C6141646D696E52657075626C
-    //              :507265736964656E74654D6174746172656C6C6141646D696E64656C6C615265707562626C696361
-
+   
     //DID stands fro Decentralized Identifier
     public struct DID has drop{
         iota_did: String,       //iota-did = "did:iota:" iota-specific-idstring
@@ -27,13 +25,15 @@ module intelligible_identity::did_move{
         metadata: String,
     }
 
-    public struct DIDDocument has store, drop{ // defined following: https://docs.iota.org/references/iota-identity/iota-did-method-spec#anatomy-of-the-encoded-did-document
+    // defined following: https://docs.iota.org/references/iota-identity/iota-did-method-spec#anatomy-of-the-encoded-did-document
+    public struct DIDDocument has store, drop{ 
         document_type: vector<u8>, //ByteArray[3]
         version: u8,
         encoding: u8,
-        payload: Payload, //in realtà questo contiene: doc [contiene id (come did:0:0), verification method e authentication] e meta[contiene created updated]
+        payload: Payload, 
     }
 
+    //in realtà questo contiene: doc [contiene id (come did:0:0), verification method e authentication] e meta[contiene created updated]
     public struct Payload has store, drop{
         doc: String,
         meta: String,
