@@ -14,6 +14,9 @@ module intelligible_identity::did_move{
     const EWrongTag : u64 = 29;
     const EWrongNetwork : u64 = 30;
 
+    // indirizzo base did document:
+    // did:iota:[network]:0x[64 caratteri esadecimali]
+   
    
 
     //DID stands fro Decentralized Identifier

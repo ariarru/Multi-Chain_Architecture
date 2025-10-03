@@ -80,8 +80,9 @@ module manage_documents::manage_documents {
     public fun save_new_version(parent_doc: &mut DocumentWrapper, ctx: &mut TxContext, 
                                 people: vector<Identity>, //Bundle info
                                 document_hash: vector<u8>, identificativo: String, //Document info
-                               country_name : String,  type_of_doc: String, clock: &Clock, //Work info
-                               is_current_version: bool,  expression_properties: VecMap<String, String>){ //Expression info
+                                country_name : String,  type_of_doc: String, clock: &Clock, //Work info
+                                is_current_version: bool,  expression_properties: &mut VecMap<String, String>, //Expression info
+                                ctx: &mut TxContext){ 
         
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);

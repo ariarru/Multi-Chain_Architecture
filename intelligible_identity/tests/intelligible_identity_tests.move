@@ -15,7 +15,7 @@ module intelligible_identity::intelligible_identity_tests{
 
     #[test]
     fun test_intelligible_identity_new() {
-        let _did = intelligible_identity::did_move::new_from_address(b"did:iota:iotachainid:0x23748294y2940913".to_string());
+        let _did = intelligible_identity::did_move::new_from_address(b"did:iota:696f7461636861696e6964:0x706970706f".to_string());
     }
 
     #[test, expected_failure(abort_code = ::intelligible_identity::did_move::EWrongNetwork)]
