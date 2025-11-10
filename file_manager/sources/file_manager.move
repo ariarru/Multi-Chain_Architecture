@@ -5,16 +5,16 @@
 module file_manager::file_manager{
     use iota::clock::{Clock};
     use file_manager::documents::{Contents, Document};
-    use intelligible_identity::intelligible_identity::{Identity};
+    //use intelligible_identity::intelligible_identity::{Identity};
 
-    const ESenderNotAuthorized :u64 = 404;
+    //const ESenderNotAuthorized :u64 = 404;
 
     //==== Constructors ====
-    public fun new_file(ctx: &mut TxContext, clock: &Clock, identity: &Identity){ //da chiamare con --args '0x6'
+    public fun new_file(ctx: &mut TxContext, clock: &Clock, identity: address){ //da chiamare con --args '0x6'
         //crea prima nuova istanza di Contents
         //TODO: creare costruttori anche qui per ogni valore di Contents?
         //Zero Trust
-        assert!(intelligible_identity::, ESenderNotAuthorized);
+        //assert!(intelligible_identity::, ESenderNotAuthorized);
 
         //prendi data
         let now = clock.timestamp_ms();

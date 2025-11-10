@@ -1,7 +1,8 @@
 /// Diverse tipologie di documenti della blockchain privata
+/// TODO: fix the control on IOTA Identities
 module file_manager::documents{
 
-    use intelligible_identity::intelligible_identity::{Identity};
+    //use intelligible_identity::intelligible_identity::{Identity};
     use std::string::{String};
 
     // ========= Structs ========
@@ -10,7 +11,7 @@ module file_manager::documents{
     public enum Contents has store{
         // 10
         DocumentiLavoro {
-            author : Identity, 
+            author : address,//Identity, 
             body: String, 
             last_edit: u64}, //tipo word?
         //11
@@ -24,26 +25,26 @@ module file_manager::documents{
             dst : String, //Camera di XXX
             data_arrivo : u64,
             protocollo : String,
-            signed_by : Identity,
+            signed_by : address, //Identity,
         }, //Camera di XX (Deputati o Senatori), data di arrivo -> DATE TIME, protcollo :String?, signed by : Identity??
         //13
         ODG {
             dst : String, //Camera, Senato
             data : u64,
-            presentato_da : Identity,
+            presentato_da : address, //Identity,
             //gruppo_parlamentare: String
         }, //atto XX (camera, senato), data, presentato da, gruppo? --> ref: https://aic.camera.it/aic/scheda.html?core=aic&numero=9/02150/028&ramo=CAMERA&leg=19 
         //14
         Emendamento {
             ref_doc : String, //AKOMANTOSO url
             num_articolo: u32,
-            proposto_da: Identity,
+            proposto_da: address, //Identity,
             data: u64,
             num_bollettino : u32,
         }, //ref documento, articolo, proposto da, data, num bollettino? --> ref: https://www.camera.it/CDD-SearchWeb/index3.jsp?trp=2&Legislatura=19&idAtto=1038-B&tseduta=commissione&sesame=referente&commissioni=06&rifn=1038&rifs=&rift=B&mainFirmatario=& 
         //15
         VerbaleRiserv {
-            author: Identity,
+            author: address, //Identity,
             body: String,
             date: u64,
         } 
@@ -78,7 +79,7 @@ module file_manager::documents{
         transfer::public_share_object(instance);
     }
 
-    public fun new_doc_lav(author: Identity, body: String, last_edit: u64) : Contents{
+    public fun new_doc_lav(author: address, body: String, last_edit: u64) : Contents{
         Contents::DocumentiLavoro {
             author: author,
             body: body,
@@ -95,7 +96,7 @@ module file_manager::documents{
         }
     }
 
-    public fun new_relazione(dst: String, data_arrivo: u64, protocollo: String, signed_by: Identity) : Contents{   
+    public fun new_relazione(dst: String, data_arrivo: u64, protocollo: String, signed_by: address) : Contents{   
         Contents::RelazioneIntroduttiva {
             dst: dst,
             data_arrivo: data_arrivo,
@@ -104,7 +105,7 @@ module file_manager::documents{
         }
     }
     
-    public fun new_doc_odg(dst: String, data: u64, presentato_da: Identity) : Contents{
+    public fun new_doc_odg(dst: String, data: u64, presentato_da: address) : Contents{
         Contents::ODG {
             dst: dst,
             data: data,
@@ -112,7 +113,7 @@ module file_manager::documents{
         }
     }
 
-    public fun new_doc_emendamenti(ref_doc: String, num_articolo: u32, proposto_da: Identity, data: u64, num_bollettino: u32) : Contents{
+    public fun new_doc_emendamenti(ref_doc: String, num_articolo: u32, proposto_da: address, data: u64, num_bollettino: u32) : Contents{
         Contents::Emendamento {
             ref_doc: ref_doc,
             num_articolo: num_articolo,
@@ -122,7 +123,7 @@ module file_manager::documents{
         }
     }
 
-    public fun new_doc_verbali_riserv(author: Identity, body: String, date: u64) : Contents{
+    public fun new_doc_verbali_riserv(author: address, body: String, date: u64) : Contents{
         Contents::VerbaleRiserv {
             author: author,
             body: body,
