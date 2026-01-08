@@ -8,6 +8,7 @@ module utils::myutils{
     use std::u32;
     use std::u64;
     use std::ascii::Char;
+    use std::debug::print;
 
     //implement a split function
     public fun split(str: String, token_separator_ascii: u8) : vector<String>{
@@ -195,6 +196,31 @@ module utils::myutils{
         };
         
         finalStr
+    }
+
+    public fun equals(first_str: &String, second_str: &String) : bool {
+        //first: check if they have the same length
+        let f_length = remove_white_spaces(first_str).length();
+        let s_length = remove_white_spaces(second_str).length();
+        if(f_length != s_length){
+            return false
+        };
+
+        //second: loop over them and check ascii correspondance
+        let f_copy = *first_str;
+        let mut f = f_copy.to_ascii();
+        let s_copy = *second_str;
+        let mut s = s_copy.to_ascii();
+        let mut i = 0;
+        while(i < f_length){
+            if(f.pop_char() == s.pop_char()){
+                i = i+1;
+            } else{
+                return false
+            }
+            
+        };
+        return true
     }
 
 }

@@ -21,7 +21,7 @@ module manage_documents::manage_documents {
     //TODO: implement better
     public fun create_document(document_hash: vector<u8>,
                                allowed_people : &vector<address>,
-                               identificativo: String,
+                               alias: String,
                                country_name : String, 
                                type_of_doc: String, 
                                clock: &Clock, 
@@ -42,7 +42,7 @@ module manage_documents::manage_documents {
         };
         let doc = manage_documents::document::new(
             ctx, 
-            identificativo, 
+            alias, 
             document_hash, 
             workIRI, 
             expressionIRI, 
@@ -85,9 +85,9 @@ module manage_documents::manage_documents {
     /// new body and new url are owned completely by the function
     public fun save_new_version(parent_doc: &mut DocumentWrapper,  
                                 people: &vector<address>, //Bundle info
-                                document_hash: vector<u8>, identificativo: String, //Document info
+                                document_hash: vector<u8>, new_alias: Option<String>, //Document info
                                 country_name : String,  type_of_doc: String, clock: &Clock, //Work info
-                                is_current_version: bool,  expression_properties: &mut VecMap<String, String>, //Expression info
+                                is_current_version: Option<bool>,  expression_properties: &mut VecMap<String, String>, //Expression info
                                 ctx: &mut TxContext,){ 
         
         //prendo colui che vuole invocare il metodo
@@ -97,21 +97,31 @@ module manage_documents::manage_documents {
         //get ref old version
         let old_doc = parent_doc.get_doc();
 
-        //build components for new item
+        //build components for new akn item
         let workIRI = akn_ontology::work::new(
             country_name, 
             type_of_doc, 
             clock.timestamp_ms());
+        
+        //check for Optional current version
+        let mut current_version =false;
+        if (is_current_version.contains(&true)) current_version =  true;
+
         let mut expressionIRI = akn_ontology::expression::new(
-            is_current_version);
+            current_version);
         if( !expression_properties.is_empty()){
             akn_ontology::expression::set_from_dictionary(
                 expression_properties, 
                 &mut expressionIRI);
         };
+
+        //check for Optional new alias
+        let mut identifier = old_doc.alias();
+        if(new_alias.is_some()) identifier = *new_alias.borrow();
+
         let new_doc = manage_documents::document::new_version(
             ctx,
-            identificativo,
+            identifier,
             document_hash,
             workIRI,
             expressionIRI,
@@ -366,7 +376,7 @@ module manage_documents::manage_documents {
                 test_scenario::ctx(scenario));
             //print(&b"Richiesta di ottenere al doc con first_allowed".to_string());
             //print(&result);
-            assert!(result.visible_identifier() == b"C.123".to_string(), EWrongDocImplementation);
+            assert!(result.visible_alias() == b"C.123".to_string(), EWrongDocImplementation);
 
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper)
@@ -384,7 +394,7 @@ module manage_documents::manage_documents {
             let result = request_doc(
                 &mut wrapper2, 
                 test_scenario::ctx(scenario));
-            assert!(result.visible_identifier()==b"C.123".to_string(), EWrongDocImplementation);
+            assert!(result.visible_alias()==b"C.123".to_string(), EWrongDocImplementation);
             //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper2);
         };

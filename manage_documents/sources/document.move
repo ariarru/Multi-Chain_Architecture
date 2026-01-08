@@ -8,7 +8,7 @@ module manage_documents::document{
     // =========== Structs =============
     public struct Document has key,store{
         id:UID,
-        identifier: String, //deve essere S.xxx o C.xxx
+        alias: String, //deve essere S.xxx o C.xxx
         hash: vector<u8>,
         akn_id: ItemIRI,
         parent: Option<vector<u8>>,
@@ -16,7 +16,7 @@ module manage_documents::document{
 
     //Ciò del documento che può essere restituito               a chi lo vuol vedere
     public struct VisibleDoc has copy, drop{
-        identifier: String,                                     //identificativo del DDL
+        alias: String,                                          //identificativo del DDL
         parent: vector<u8>,                                     //riferimento al genitore
         akn_id: String,                                         //url riferimento
     }
@@ -38,7 +38,7 @@ module manage_documents::document{
         //create the new document
         Document {
             id : item_id,
-            identifier: identificativo, //forma "S.xxx" o "C.xxx"
+            alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
             parent: p,
@@ -56,7 +56,7 @@ module manage_documents::document{
         //create the new document
         Document {
             id : item_id,
-            identifier: identificativo, //forma "S.xxx" o "C.xxx"
+            alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
             parent: option::some(old.hash),
@@ -76,7 +76,7 @@ module manage_documents::document{
             manifestation);
         Document {
             id: item_id,
-            identifier: b"C.xxx".to_string(),
+            alias: b"C.xxx".to_string(),
             hash: vector::empty(),
             akn_id: akn,
             parent: option::none<vector<u8>>(), //empty address
@@ -84,17 +84,17 @@ module manage_documents::document{
     }
 
     // === Getters  ===
-    public(package) fun identifier(doc: &Document): String {
-        doc.identifier
+    public(package) fun alias(doc: &Document): String {
+        doc.alias
     }
-    public fun visible_identifier(doc: &VisibleDoc): String {
-        doc.identifier
+    public fun visible_alias(doc: &VisibleDoc): String {
+        doc.alias
     }
 
     public fun to_visible(doc: &Document): VisibleDoc{
         return VisibleDoc {
             //address : doc.id.to_address(),
-            identifier : doc.identifier,
+            alias : doc.alias,
             parent: doc.parent.get_with_default(vector[]),
             akn_id: akn_ontology::item::get_IRI(&doc.akn_id),
         }

@@ -76,7 +76,7 @@ module manage_documents::manage_documents_tests {
             assert!(manage_documents::bundle::is_allowed(&mut wrapper, &admin.to_address()), ENotAuthorized);
             assert!(manage_documents::bundle::is_allowed(&mut wrapper, &first_role.to_address()), ENotAuthorized);
             let visDoc = manage_documents::manage_documents::request_doc(&mut wrapper, test_scenario::ctx(scenario));
-            assert!(visDoc.visible_identifier() == b"S.1111".to_string());
+            assert!(visDoc.visible_alias() == b"S.1111".to_string());
              //return l'oggetto estratto alla object pool
             test_scenario::return_shared(wrapper);
         };
@@ -177,11 +177,11 @@ module manage_documents::manage_documents_tests {
                 &mut old_wrapper, 
                 &people, 
                 hash_doc, 
-                b"S.1112".to_string(), 
+                std::option::some(b"S.1112".to_string()), 
                 b"it".to_string(), 
                 b"bill".to_string(), 
                 &clock, 
-                true, 
+                std::option::some(true), 
                 &mut vec_map,
                 test_scenario::ctx(scenario));
             
@@ -200,7 +200,7 @@ module manage_documents::manage_documents_tests {
             let mut new_wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
             assert!(manage_documents::bundle::is_allowed(&mut new_wrapper, &second_role.to_address()), ENotAuthorized);
             let visDoc = manage_documents::manage_documents::request_doc(&mut new_wrapper, test_scenario::ctx(scenario));
-            assert!(visDoc.visible_identifier() == b"S.1112".to_string(), EWrongImplementation);
+            assert!(visDoc.visible_alias() == b"S.1112".to_string(), EWrongImplementation);
             assert!(new_wrapper.get_doc().hash() == hash_doc, EWrongImplementation);
             //print(&new_wrapper.get_doc().aknIRI());
             let mut iri_str = b"/akn/it/bill/0/lat/testingpublisher.".to_string();

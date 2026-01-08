@@ -11,13 +11,13 @@ error: failed to select a version for `form_urlencoded`.
     ... required by package `url v2.5.0`
     ... which satisfies dependency `url = "^2.5.0"` of package `iota-sdk v1.1.5`
     ... which satisfies dependency `iota-sdk = "^1.1.5"` of package `identity_stronghold v1.5.1`
-    ... which satisfies dependency `identity_stronghold = "^1.5.1"` of package `iota_identity v0.1.0 (/Users/ariarru/Desktop/BOLOGNA/TESI MAGISTRALE/move-dump-TESI/iota_identity)`
+    ... which satisfies dependency `identity_stronghold = "^1.5.1"` of package `iota_identity v0.1.0 (/Users/ariarru/Desktop/BOLOGNA/Codice/MultiLevelArchitecture-move/iota_identity)`
 versions that meet the requirements `^1.2.1` are: 1.2.1, 1.2.2
 
 all possible versions conflict with previously selected packages.
 
   previously selected package `form_urlencoded v1.1.0`
     ... which satisfies dependency `form_urlencoded = "=1.1.0"` of package `identity_iota_client v0.6.3`
-    ... which satisfies dependency `identity_iota_client = "^0.6.3"` of package `iota_identity v0.1.0 (/Users/ariarru/Desktop/BOLOGNA/TESI MAGISTRALE/move-dump-TESI/iota_identity)`
+    ... which satisfies dependency `identity_iota_client = "^0.6.3"` of package `iota_identity v0.1.0 (/Users/ariarru/Desktop/BOLOGNA/Codice/MultiLevelArchitecture-move/iota_identity)`
 
 failed to select a version for `form_urlencoded` which could resolve this conflict

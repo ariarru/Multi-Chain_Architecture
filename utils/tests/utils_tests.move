@@ -30,6 +30,19 @@ module utils::utils_tests{
 
     }
    
+   #[test]
+   fun test_equals(){
+    let s = b"Ciao".to_string();
+    let t = b"Ciao".to_string();
+    assert!(true == utils::myutils::equals(&s, &t));
+   }
+
+   #[test]
+   fun test_equals_fail(){
+    let s = b"Ciao".to_string();
+    let t = b"i topi non avevano nipoti".to_string();
+    assert!(false == utils::myutils::equals(&s, &t));
+   }
 }
 
 
