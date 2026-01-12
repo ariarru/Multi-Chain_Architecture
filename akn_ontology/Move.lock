@@ -38,14 +38,6 @@ flavor = "iota"
 
 [env.testnet]
 chain-id = "2304aa97"
-original-published-id = "0xf1b6a5ac8fb1a7fae5dba62256029cf336103f0689dfb2ffa2cd0622b3c39d06"
-latest-published-id = "0xf1b6a5ac8fb1a7fae5dba62256029cf336103f0689dfb2ffa2cd0622b3c39d06"
-published-version = "1"
-
-[env]
-
-[env.testnet]
-chain-id = "2304aa97"
 original-published-id = "0x4e8358b4d25016f999c0039ff786aa67f362df113566a7837c3c377c5f51eb20"
 latest-published-id = "0x4e8358b4d25016f999c0039ff786aa67f362df113566a7837c3c377c5f51eb20"
 published-version = "1"

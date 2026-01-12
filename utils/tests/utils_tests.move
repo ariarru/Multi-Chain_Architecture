@@ -2,8 +2,7 @@
 #[test_only]
 module utils::utils_tests{
     use utils::myutils;
-    use std::debug::{print};
-
+    //use std::debug::{print};
 
     #[test]
     fun test_utils() {
@@ -12,14 +11,17 @@ module utils::utils_tests{
         let results = myutils::split(
             string, 
             105 );
-        print(&b"Primo risultato".to_string());
-        print(&results);
+        //print(&b"Primo risultato".to_string());
+        //print(&results);
+        assert!(results[0]==b"c".to_string());
+        assert!(results[1]==b"ao".to_string());
 
         let second_results = myutils::split(
             str_w_dot, 
             58);
-        print(&b"Secondo risultato".to_string());
-        print(&second_results);
+        //print(&b"Secondo risultato".to_string());
+        //print(&second_results);
+        assert!(second_results.length()==3);
     }
 
     #[test]
@@ -42,6 +44,15 @@ module utils::utils_tests{
     let s = b"Ciao".to_string();
     let t = b"i topi non avevano nipoti".to_string();
     assert!(false == utils::myutils::equals(&s, &t));
+   }
+
+
+   #[test]
+   fun test_date_format(){
+    let t = 1768224535912;
+    let str = utils::date_time::ms_to_string(t);
+    //print(&str);
+    assert!(true == utils::myutils::equals(&str, &b"2026-01-12".to_string()));
    }
 }
 

@@ -113,7 +113,7 @@ module akn_ontology::akn_ontology_tests{
             2, 
             &mut work);
 
-        let expression = expression::new(false);
+        let expression = expression::new(true);
         let iri = expression::get_IRI(&expression, &work);
         //print(&expression::get_IRI(&expression, &work));
         assert!(iri == b"/akn/sl/act/2004-02-13/2/@".to_string(), EWrongIRI);

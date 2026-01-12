@@ -3,6 +3,9 @@ module utils::date_time{
 
     use std::string::{String};
 
+    const EInvalidDate : u64 = 111;
+
+
     fun is_leap_year(year: u64): bool {
         if (year % 4 != 0) {
             return false
@@ -61,20 +64,79 @@ module utils::date_time{
         return vector<u64>[year, month, day]
     }
 
+    //output format: AAAA-MM-DD
     public fun ms_to_string(ts: u64) : String{
         let infos = convert_milliseconds_to_date(ts);
         let mut date_str = infos[0].to_string();
         date_str.append(b"-".to_string());
-        if(infos[1] <10){
+        if(infos[1] < 10){
             date_str.append(b"0".to_string());
         };
         date_str.append(infos[1].to_string());
         date_str.append(b"-".to_string());
-        if(infos[2] <10){
+        if(infos[2] < 10){
             date_str.append(b"0".to_string());
         };
         date_str.append(infos[2].to_string());
         return date_str
+    }
 
+    //output format: DD month AAAA
+    public fun ms_to_long_string_ita(ts: u64) : String{
+        let infos = convert_milliseconds_to_date(ts);
+        let mut date_str = b"".to_string();
+        if(infos[2] < 10){
+            date_str.append(b"0".to_string());
+        };
+        date_str.append(infos[2].to_string());
+        date_str.append(b" ".to_string());
+
+        let m = month_number_to_string_ita(infos[1]);
+        assert!(false == utils::myutils::equals(&m, &b"error".to_string()), EInvalidDate);
+        date_str.append(m);
+        date_str.append(b" ".to_string());
+        
+        date_str.append(infos[0].to_string());
+
+        return date_str
+
+    }
+
+
+    public fun month_number_to_string_ita(n: u64) : String{
+        match(n){
+            1 => b"gennaio".to_string(),
+            2 => b"febbraio".to_string(),
+            3 => b"marzo".to_string(),
+            4 => b"aprile".to_string(),
+            5 => b"maggio".to_string(),
+            6 => b"giugno".to_string(), 
+            7 => b"luglio".to_string(),
+            8 => b"agosto".to_string(),
+            9 => b"settembre".to_string(),
+            10 => b"ottobre".to_string(),
+            11 => b"novembre".to_string(),
+            12 => b"dicembre".to_string(),
+            _ => b"error".to_string()
+        }
+    }
+
+    public fun month_number_to_string_eng(n: u64) : String{
+        match(n){
+            1 => b"january".to_string(),
+            2 => b"february".to_string(),
+            3 => b"march".to_string(),
+            4 => b"april".to_string(),
+            5 => b"may".to_string(),
+            6 => b"june".to_string(), 
+            7 => b"july".to_string(),
+            8 => b"august".to_string(),
+            9 => b"september".to_string(),
+            10 => b"octobee".to_string(),
+            11 => b"november".to_string(),
+            12 => b"december".to_string(),
+            _ => b"error".to_string()
+
+        }
     }
 }
