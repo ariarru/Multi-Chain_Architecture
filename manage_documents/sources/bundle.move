@@ -11,26 +11,29 @@ module manage_documents::bundle{
         id: UID,
         doc: Document,
         accessList: vector<address>,
+        parent: Option<address>
     }
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<address>){
-        //TODO: assert vector contains only Identity addresses
-        /*
-            
-            let mut people_addresses = vector<address>[];
+    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<Identity>, doc_parent: &DocumentWrapper){
+        //TODO: verify - I am not sure we can create a vector of Identities
+        //maybe I could create an intelligible_identities just to wrap the identities? or like an extension for them?
+        let mut people_addresses = vector<address>[];
             let mut i = 0;
             let length = people.length();
             while(i < length){
-                assert(is_iota_identity(people[i]), ENotAnIdentity)
-                people_addresses.push_back(
-                    iota_identity::identity::id(
-                        &people[i]
-                        ).to_address());
+                people_addresses.push_back(check_identity(&people[i]));
                 i = i+1;
             };
-        */
+        //crea una funzione dentro il modulo dell'identità che 
+        // prende in input una identità e mi ritorna una vecmap con 
+        // una sorta di tag che mi permette di definire che quella sia la 
+        // giusta identità,
+        // poi invio a questa funzione il vettore di quella struct
+        // e qui salvo solo gli address
+        /*
+        TODO: verify if the implementation before is correct
         let mut people_addresses = vector<address>[];
         let mut i = 0;
         let length = people.length();
@@ -39,17 +42,16 @@ module manage_documents::bundle{
                 people[i]);
             i = i+1;
         };
-        //crea l'oggetto che li contiene
+        */
+        
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
                     doc: document,
                     accessList : people_addresses, 
+                    parent: option::some(get_ref(doc_parent))
         };
-
-
-        //'pubblica' l'oggetto
-        transfer::share_object(instance)
         
+        transfer::share_object(instance)
     }
 
    
@@ -59,13 +61,23 @@ module manage_documents::bundle{
     }
 
     public(package) fun get_visible(bundle: &DocumentWrapper) : VisibleDoc {
-       manage_documents::document::to_visible(&bundle.doc)
-       //Non posso ritornare la reference ma tutto il valore altrimenti il valore morirebbe qui
+       manage_documents::document::to_visible(&bundle.doc, *bundle.parent.borrow_with_default(&@0x0))
     }
 
     
     public(package) fun get_list(bundle: &DocumentWrapper) : vector<address>{
         bundle.accessList
+    }
+
+    //get reference to previous version of DocumentWrapper
+    fun get_ref(dw: &DocumentWrapper) : address {
+       let dw_uid = object::borrow_id(dw);
+       object::id_to_address(dw_uid)
+    }
+
+    fun check_identity(id: &Identity) : address {
+        let id_id =object::borrow_id(id);
+        object::id_to_address(id_id)
     }
 
     // == Functions ==

@@ -135,7 +135,14 @@ module manage_documents::manage_documents {
  
     }
 
+    //Send the document to the second layer
+    public fun publish(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext){
+        //Zero Trust Policy
+        let sender = tx_context::sender(ctx);
+        assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
 
+        
+    }
 
     // === Tests ===
     #[test]

@@ -11,21 +11,19 @@ module manage_documents::document{
         alias: String, //deve essere S.xxx o C.xxx
         hash: vector<u8>,
         akn_id: ItemIRI,
-        parent: Option<vector<u8>>,
     }
 
-    //Ciò del documento che può essere restituito               a chi lo vuol vedere
+    //Ciò del documento che può essere restituito a chi lo vuol vedere
     public struct VisibleDoc has copy, drop{
         alias: String,                                          //identificativo del DDL
-        parent: vector<u8>,                                     //riferimento al genitore
+        parent: address,                                     //riferimento al genitore
         akn_id: String,                                         //url riferimento
     }
 
     // === Constructors ===
     public(package) fun new(ctx: &mut TxContext, 
                                 identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI, 
-                                p: Option<vector<u8>>) : Document {  
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
@@ -41,13 +39,11 @@ module manage_documents::document{
             alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
-            parent: p,
         }
     }
     public(package) fun new_version(ctx: &mut TxContext, 
                                 identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI, 
-                                old: &Document) : Document {  
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
@@ -59,7 +55,6 @@ module manage_documents::document{
             alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
-            parent: option::some(old.hash),
         }
     }
 
@@ -79,7 +74,6 @@ module manage_documents::document{
             alias: b"C.xxx".to_string(),
             hash: vector::empty(),
             akn_id: akn,
-            parent: option::none<vector<u8>>(), //empty address
         }
     }
 
@@ -91,11 +85,11 @@ module manage_documents::document{
         doc.alias
     }
 
-    public fun to_visible(doc: &Document): VisibleDoc{
+    public fun to_visible(doc: &Document, dw_parent: address): VisibleDoc{
         return VisibleDoc {
             //address : doc.id.to_address(),
             alias : doc.alias,
-            parent: doc.parent.get_with_default(vector[]),
+            parent: dw_parent,
             akn_id: akn_ontology::item::get_IRI(&doc.akn_id),
         }
     }
@@ -104,18 +98,7 @@ module manage_documents::document{
         doc.hash
     }
 
-    public fun parent(doc: &Document): vector<u8>{
-        let has_parent = std::option::is_some<vector<u8>>(&doc.parent);
-
-        if (has_parent) {
-            *doc.parent.borrow()
-        } else {
-            vector<u8>[]
-        }
-    }
-
     public fun aknIRI(doc: &Document): String {
         akn_ontology::item::get_IRI(&doc.akn_id)
     }
-
 }
