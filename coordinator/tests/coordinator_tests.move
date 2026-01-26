@@ -1,18 +1,21 @@
-/*
+
 #[test_only]
-module coordinator::coordinator_tests;
-// uncomment this line to import the module
-// use coordinator::coordinator;
+module coordinator::coordinator_tests{
 
-const ENotImplemented: u64 = 0;
+    use coordinator::coordinator;
+    //use manage_documents::manage_documents;
 
-#[test]
-fun test_coordinator() {
-    // pass
+
+    #[test]
+    fun test_base_coordinator() {
+        //mock insitution
+        //mock identity
+
+    }
+
+   /* #[test, expected_failure(abort_code = ::coordinator::coordinator_tests::ENotImplemented)]
+    fun test_coordinator_fail() {
+        abort ENotImplemented
+    }*/
+
 }
-
-#[test, expected_failure(abort_code = ::coordinator::coordinator_tests::ENotImplemented)]
-fun test_coordinator_fail() {
-    abort ENotImplemented
-}
-*/

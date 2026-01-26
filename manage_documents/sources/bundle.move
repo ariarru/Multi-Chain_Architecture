@@ -16,16 +16,17 @@ module manage_documents::bundle{
 
     // Create a new instance of a DocumentWrapper, given the 
     // vector of the addresses allowed to interact with the document
-    public fun new_bundle(ctx: &mut TxContext, document: Document, people: &vector<Identity>, doc_parent: &DocumentWrapper){
+    public fun new_bundle(ctx: &mut TxContext, document: Document, 
+                          people: vector<address>, doc_parent: Option<address>){
         //TODO: verify - I am not sure we can create a vector of Identities
         //maybe I could create an intelligible_identities just to wrap the identities? or like an extension for them?
-        let mut people_addresses = vector<address>[];
+        /*let mut people_addresses = vector<address>[];
             let mut i = 0;
             let length = people.length();
             while(i < length){
                 people_addresses.push_back(check_identity(&people[i]));
                 i = i+1;
-            };
+            };*/
         //crea una funzione dentro il modulo dell'identità che 
         // prende in input una identità e mi ritorna una vecmap con 
         // una sorta di tag che mi permette di definire che quella sia la 
@@ -47,13 +48,12 @@ module manage_documents::bundle{
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
                     doc: document,
-                    accessList : people_addresses, 
-                    parent: option::some(get_ref(doc_parent))
+                    accessList : people, 
+                    parent: doc_parent
         };
         
         transfer::share_object(instance)
     }
-
    
     // == Getters ==
     public(package) fun get_doc(bundle: &DocumentWrapper) : &Document {
@@ -70,7 +70,7 @@ module manage_documents::bundle{
     }
 
     //get reference to previous version of DocumentWrapper
-    fun get_ref(dw: &DocumentWrapper) : address {
+    public(package) fun get_ref(dw: &DocumentWrapper) : address {
        let dw_uid = object::borrow_id(dw);
        object::id_to_address(dw_uid)
     }

@@ -20,7 +20,7 @@ module manage_documents::manage_documents {
     // == Create a new Document ==
     //TODO: implement better
     public fun create_document(document_hash: vector<u8>,
-                               allowed_people : &vector<address>,
+                               allowed_people : vector<address>,
                                alias: String,
                                country_name : String, 
                                type_of_doc: String, 
@@ -45,14 +45,14 @@ module manage_documents::manage_documents {
             alias, 
             document_hash, 
             workIRI, 
-            expressionIRI, 
-            option::none<vector<u8>>());
+            expressionIRI);
 
         //create and share bundle
         manage_documents::bundle::new_bundle(
             ctx, 
             doc, 
-            allowed_people);
+            allowed_people,
+            option::none());
         
     }
 
@@ -61,9 +61,6 @@ module manage_documents::manage_documents {
     public fun request_access_doc(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext): bool{
         //check that the sender is allowed
         let sender = tx_context::sender(ctx);
-
-        //CASO BASE con bundle
-        //controllo che il sender sia parte di una lista che ho detto io     
         if(manage_documents::bundle::is_allowed(docWrapper, &sender)){
             return true
         };
@@ -75,8 +72,6 @@ module manage_documents::manage_documents {
         let sender = tx_context::sender(ctx);
         //Zero Trust Policy
         assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
-        
-        //se tutto ok chiedo il documento
         manage_documents::bundle::get_visible(docWrapper)    
     }
 
@@ -84,7 +79,7 @@ module manage_documents::manage_documents {
     // Save the new version of the document, within the same iter
     /// new body and new url are owned completely by the function
     public fun save_new_version(parent_doc: &mut DocumentWrapper,  
-                                people: &vector<address>, //Bundle info
+                                people: vector<address>, //Bundle info
                                 document_hash: vector<u8>, new_alias: Option<String>, //Document info
                                 country_name : String,  type_of_doc: String, clock: &Clock, //Work info
                                 is_current_version: Option<bool>,  expression_properties: &mut VecMap<String, String>, //Expression info
@@ -124,14 +119,14 @@ module manage_documents::manage_documents {
             identifier,
             document_hash,
             workIRI,
-            expressionIRI,
-            old_doc
+            expressionIRI
         );    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
         ctx,
         new_doc, 
-        people);
+        people,
+        option::some(manage_documents::bundle::get_ref(parent_doc)));
  
     }
 
@@ -175,7 +170,7 @@ module manage_documents::manage_documents {
         //create and share document
         manage_documents::manage_documents::create_document(
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
-            &vec_people, 
+            vec_people, 
             b"C.123".to_string(), 
             b"it".to_string(), 
             b"bill".to_string(), 
@@ -233,7 +228,7 @@ module manage_documents::manage_documents {
         //create and share document
         manage_documents::manage_documents::create_document(
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
-            &vec_people, 
+            vec_people, 
             b"C.123".to_string(), 
             b"it".to_string(), 
             b"bill".to_string(), 
@@ -297,7 +292,7 @@ module manage_documents::manage_documents {
         //create and share document
         manage_documents::manage_documents::create_document(
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
-            &vec_people, 
+            vec_people, 
             b"C.123".to_string(), 
             b"it".to_string(), 
             b"bill".to_string(), 
@@ -361,7 +356,7 @@ module manage_documents::manage_documents {
         //create and share document
         manage_documents::manage_documents::create_document(
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
-            &vec_people, 
+            vec_people, 
             b"C.123".to_string(), 
             b"it".to_string(), 
             b"bill".to_string(), 
@@ -446,7 +441,7 @@ module manage_documents::manage_documents {
         //create and share document
         manage_documents::manage_documents::create_document(
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
-            &vec_people, 
+            vec_people, 
             b"C.123".to_string(), 
             b"it".to_string(), 
             b"bill".to_string(), 
