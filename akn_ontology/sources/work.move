@@ -2,6 +2,7 @@
 module akn_ontology::work{
 
     use std::string::{String};
+    use iota::vec_map::VecMap;
 
     //TODO: probably all the check referred to metadata are to be done off-chain
 
@@ -16,7 +17,6 @@ module akn_ontology::work{
     }
 
     // == Contrutor ==
-    //basic work iri
     public fun new(country_name: String, type_of_doc: String, date: u64): WorkIRI{
         WorkIRI {
             country_name: country_name,
@@ -29,14 +29,34 @@ module akn_ontology::work{
         }
     }
 
+    public fun new_from_vecmap(work_info: &mut VecMap<String, String>, now: u64) : WorkIRI {
+        let (_, country_name) = work_info.remove(&b"FRBRcountry".to_string());
+        let (_, type_doc) = work_info.remove(&b"typeOfDoc".to_string()); 
+        let subtype : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRsubtype".to_string());
+        let author: Option<String> = iota::vec_map::try_get(work_info, &b"FRBRauthor".to_string());
+        let number_str : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRnumber".to_string());
+        let number = std::u64::try_as_u16(utils::myutils::string_to_u64(option::borrow(&number_str)).extract());
+        let name : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRname".to_string());
+        
+        WorkIRI {
+            country_name: country_name,
+            type_doc: type_doc,
+            subtype: subtype,
+            author: elaborate_str(author),
+            creation_date: now,
+            number: number,
+            name: name,
+        }
+    }
+
     // == Setters ==
     public fun set_subtype(sub: String, work: &mut WorkIRI){
         work.subtype = option::some(sub);
     }
    
    public fun set_author(author: String, work: &mut WorkIRI){
-        work.author = option::some(author);
-    }
+    work.author = option::some(author);
+   }
    
     //mutually exclusive
     public fun set_distinctive_number(number: u16, work: &mut WorkIRI){
@@ -97,7 +117,7 @@ module akn_ontology::work{
         return iri
     }
 
-    //getters for test, probably to remove
+    //getters for test, TODO:probably to remove
     public(package) fun country_name(work: &WorkIRI): String{
         work.country_name
     } 
@@ -142,4 +162,18 @@ module akn_ontology::work{
         return b"".to_string()
     }
 
+
+    //====Helpers===========
+    fun elaborate_str(opt_str : Option<String>) : Option<String> {
+        if(option::is_none(&opt_str)){
+            option::none<String>()
+        } else {
+            let s = opt_str.borrow();
+            let step = utils::myutils::remove_white_spaces(s);
+            let final_s = utils::myutils::remove_char_from_str(&step, 35); //decimal ascii for #
+            option::some(final_s)
+        };
+        opt_str
+
+    }
 }

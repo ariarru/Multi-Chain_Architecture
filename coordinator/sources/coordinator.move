@@ -16,10 +16,10 @@ module coordinator::coordinator{
                     stralcio: Option<vector<address>>, accorpamento: Option<vector<address>>){ 
         
         //zero: check status string and convert to Status enum
-        let status_enum = coordinator::document::from_string(status, dossier, stralcio, accorpamento);
+        let status_enum = coordinator::legislative_document::from_string(status, dossier, stralcio, accorpamento);
 
         //first build Legislative Doc
-        let legislative_doc = coordinator::document::new(
+        let legislative_doc = coordinator::legislative_document::new(
             ctx, 
             alias,
             clock.timestamp_ms(),
@@ -31,7 +31,7 @@ module coordinator::coordinator{
              status_enum);
 
         //then DocsInfo
-        let info = coordinator::document::new_docs_info_from_legislative_document(&legislative_doc);
+        let info = coordinator::legislative_document::new_docs_info_from_legislative_document(&legislative_doc);
         //then iter
         let iter_addr : address = coordinator::iter::new(ctx, info);
 

@@ -79,7 +79,7 @@ module utils::myutils{
         judgment
     }
  
-    //count digitis inside a number
+    //count number of digitis inside a number
     public fun count_digits(mut n: u64): u64 {
         let mut count = 0;
         if (n == 0) {
@@ -223,5 +223,16 @@ module utils::myutils{
         return true
     }
 
+    public fun remove_char_from_str(s: &String, ascii_c: u8) : String{
+        let vec = split(*s, ascii_c);
+        let mut final_str = vec[0];
+        let mut i = 1;
+        let l =vec.length();
+        while(i < l){
+            std::string::append(&mut final_str, vec[i]);
+            i = i+1;
+        };
+        final_str
+    }
 }
 

@@ -6,7 +6,7 @@ Vettore di documenti astratti
 
 module coordinator::iter{
     
-    use coordinator::document::{DocsInfo};
+    use coordinator::legislative_document::{DocsInfo};
 
     public struct Iter has key{
         id: UID,

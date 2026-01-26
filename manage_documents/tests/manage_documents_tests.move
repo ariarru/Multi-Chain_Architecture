@@ -58,7 +58,7 @@ module manage_documents::manage_documents_tests {
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
             manage_documents::manage_documents::create_document(
                 hash_doc, 
-                &people,
+                people,
                 b"S.1111".to_string(), 
                 b"it".to_string(), 
                 b"draft".to_string(), 
@@ -105,7 +105,7 @@ module manage_documents::manage_documents_tests {
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
             manage_documents::manage_documents::create_document(
                 hash_doc, 
-                &people,
+                people,
                 b"S.1111".to_string(), 
                 b"it".to_string(), 
                 b"draft".to_string(), 
@@ -150,7 +150,7 @@ module manage_documents::manage_documents_tests {
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
             manage_documents::manage_documents::create_document(
                 hash_doc, 
-                &people,
+                people,
                 b"S.1111".to_string(), 
                 b"it".to_string(), 
                 b"draft".to_string(), 
@@ -175,7 +175,7 @@ module manage_documents::manage_documents_tests {
             vec_map.insert(b"language".to_string(), b"lat".to_string());
             manage_documents::manage_documents::save_new_version(
                 &mut old_wrapper, 
-                &people, 
+                people, 
                 hash_doc, 
                 std::option::some(b"S.1112".to_string()), 
                 b"it".to_string(), 

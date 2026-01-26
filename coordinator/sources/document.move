@@ -14,7 +14,7 @@ Dati di assegnazione
 Dati di trattazione (con indicazione di sede e date di trattazione, nome degli intervenuti, eventi procedurali).
 */
 
-module coordinator::document{
+module coordinator::legislative_document{
 
 //ogni documento potrebbe avere un parent e un vettore di figli.
 //la desiderata è che vi sia un figlio solo, ma in caso di stralcio ve ne sono di più

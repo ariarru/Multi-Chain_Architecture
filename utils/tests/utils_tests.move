@@ -54,6 +54,41 @@ module utils::utils_tests{
     //print(&str);
     assert!(true == utils::myutils::equals(&str, &b"2026-01-12".to_string()));
    }
+
+   #[test]
+   fun test_remove_char_middle(){
+    let s = b"cuore-amore".to_string();
+    let s_result = utils::myutils::remove_char_from_str(&s, 45);
+    assert!(true == utils::myutils::equals(&s_result, &b"cuoreamore".to_string()));
+   }
+
+    #[test]
+    fun test_remove_char_first(){
+        let s = b"#something".to_string();
+        let s_result = utils::myutils::remove_char_from_str(&s, 35);
+        assert!(true == utils::myutils::equals(&s_result, &b"something".to_string()));
+    }
+
+    #[test]
+    fun test_remove_more_chars(){
+        let s = b"#some#thing".to_string();
+        let s_result = utils::myutils::remove_char_from_str(&s, 35);
+        assert!(true == utils::myutils::equals(&s_result, &b"something".to_string()));
+    }
+
+    #[test]
+    fun test_str_to_u64(){
+        let s = b"12".to_string();
+        let t = b"123456".to_string();
+        let r = b"12000".to_string();
+
+        let s_num =utils::myutils::string_to_u64(&s);
+        assert!(option::contains(&s_num, &12));
+        let t_num =utils::myutils::string_to_u64(&t);
+        assert!(option::contains(&t_num, &123456));
+        let r_num =utils::myutils::string_to_u64(&r);
+        assert!(option::contains(&r_num, &12000));
+    }
 }
 
 

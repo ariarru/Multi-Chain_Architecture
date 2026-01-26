@@ -1,6 +1,6 @@
 module coordinator::wrapper{
     
-    use coordinator::document::{LegislativeDocument, DocsInfo};
+    use coordinator::legislative_document::{LegislativeDocument, DocsInfo};
 
     const ELegislativeDocumentAccessDenied : u64 = 401;
 
@@ -33,6 +33,6 @@ module coordinator::wrapper{
         let sender = tx_context::sender(ctx);
         assert!(wrapper.accessList.contains(&sender), ELegislativeDocumentAccessDenied);
         //return docs info
-        coordinator::document::new_docs_info_from_legislative_document(&wrapper.doc)
+        coordinator::legislative_document::new_docs_info_from_legislative_document(&wrapper.doc)
     }
 }

@@ -2,13 +2,14 @@
 
 [move]
 version = 3
-manifest_digest = "93A57FAFF3BD82C4F8175C5E3CFD77872BA480FAB631AE8EDB4398938E2561E0"
-deps_digest = "F9B494B64F0615AED0E98FC12A85B85ECD2BC5185C22D30E7F67786BB52E507C"
+manifest_digest = "C71973A91A84AB315ABB0909B4BB8670CFAD15D87A6F69F2260B29D853747362"
+deps_digest = "397E6A9F7A624706DBDFEE056CE88391A15876868FD18A88504DA74EB458D697"
 dependencies = [
   { id = "Iota", name = "Iota" },
   { id = "MoveStdlib", name = "MoveStdlib" },
   { id = "akn_ontology", name = "akn_ontology" },
   { id = "intelligible_identity", name = "intelligible_identity" },
+  { id = "manage_documents", name = "manage_documents" },
 ]
 
 [[move.package]]
@@ -58,6 +59,16 @@ source = { local = "../intelligible_identity" }
 dependencies = [
   { id = "IotaIdentity", name = "IotaIdentity" },
   { id = "utils", name = "utils" },
+]
+
+[[move.package]]
+id = "manage_documents"
+source = { local = "../manage_documents" }
+
+dependencies = [
+  { id = "Iota", name = "Iota" },
+  { id = "akn_ontology", name = "akn_ontology" },
+  { id = "intelligible_identity", name = "intelligible_identity" },
 ]
 
 [[move.package]]
