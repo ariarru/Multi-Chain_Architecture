@@ -6,7 +6,7 @@ module coordinator::coordinator{
     use iota::clock::{Clock};
     use akn_ontology::item::{ItemIRI};
     use coordinator::dossier::{Dossier}; //perchè in questo caso lo considero pubblico
-
+    use coordinator::iter::{Iter};
 
     //TODO: fix institution: when is it declared as address, where do I get that from?
     public fun new_iter(ctx: &mut TxContext, clock: &Clock, opt_parent: Option<vector<address>>, 
@@ -84,8 +84,45 @@ module coordinator::coordinator{
         );
     }
 
-    public fun insert_new_document_into_iter(){
-        
+    //update of the iter
+    public fun insert_new_document_into_iter(ctx: &mut TxContext, clock: &Clock, iter: &mut Iter,
+                    opt_parent: Option<vector<address>>, opt_children: Option<vector<address>>, 
+                    allowed_people: vector<address>, alias: String, iniziativa: String, 
+                    keynoter: address, classification: String, institution: address, 
+                    akn_IRI: ItemIRI, status: String, opt_dossier: Option<Dossier>, 
+                    info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){
+        //zero: check status string and convert to Status enum
+        let status_enum = coordinator::legislative_document::status_from_string(status, 
+                                                                                opt_dossier,
+                                                                                info_stralcio, 
+                                                                                info_accorpamento);
+
+        //first build Legislative Doc
+        let legislative_doc = coordinator::legislative_document::new(
+            ctx, 
+            alias,
+            clock.timestamp_ms(),
+            iniziativa,
+            keynoter,
+            classification,
+            institution,
+            akn_IRI,
+            status_enum);
+
+        //then DocsInfo
+        let info = coordinator::legislative_document::new_docs_info_from_legislative_document(&legislative_doc);
+
+        //add the DocsInfo into the iter
+        coordinator::iter::add_doc(iter, info);
+        //then wrapper
+        coordinator::wrapper::new(
+            ctx,
+            legislative_doc, 
+            allowed_people, 
+             opt_parent, 
+             opt_children, 
+             coordinator::iter::get_address(iter)
+        );
     }
 }
 

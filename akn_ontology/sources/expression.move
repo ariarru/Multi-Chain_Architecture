@@ -35,6 +35,21 @@ module akn_ontology::expression{
         }
     }
 
+    public fun new_from_vecmap( expression_info: &mut VecMap<String, String>) : ExpressionIRI {
+        let mut expr = ExpressionIRI {
+            human_lang_code : option::none<String>(),
+            char: b"@".to_string(),
+            identifiers_list : vector<String>[],
+            content_spec_date : option::none<u64>(),
+            authoriality: option::none<String>(),
+            is_current_version: false,
+        };
+
+        set_from_dictionary(expression_info, &mut expr);
+
+        return expr
+    }
+
     public fun new_virtual(): ExpressionIRI{
         ExpressionIRI {
             human_lang_code : option::none<String>(),

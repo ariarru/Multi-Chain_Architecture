@@ -5,7 +5,7 @@ module akn_ontology::item{
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
     use akn_ontology::manifestation::{ManifestationIRI};
-
+    use iota::vec_map::VecMap;
 
     //TODO: probably all the check referred to metadata are to be done off-chain
 
@@ -27,6 +27,25 @@ module akn_ontology::item{
             manifestation: manifestationIRI,
         }
     }
+
+    //Unified constructor to build ItemIRI
+    public fun new_from_vecmaps(timestamp: u64, work_info: &mut VecMap<String, String>,
+                                    expression_info: &mut VecMap<String, String>,
+                                    manifestation_info: &mut VecMap<String, String>) : ItemIRI {
+        //create work
+        let workIRI = akn_ontology::work::new_from_vecmap(work_info, timestamp);
+        //create expression
+        let expressionIRI = akn_ontology::expression::new_from_vecmap(expression_info);
+        //create manifestation
+        let manifestationIRI = akn_ontology::manifestation::new_from_vecmap(manifestation_info);
+
+        //create item and return it
+        new(
+            workIRI, 
+            expressionIRI, 
+            manifestationIRI)
+    }
+    
 
     // == Setters == 
     public fun set_component(component: String, item: &mut ItemIRI){

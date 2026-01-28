@@ -29,4 +29,10 @@ module coordinator::iter{
     public(package) fun get_address(iter: &Iter): address {
         object::id_address(iter)
     }
+
+    //===Functions===
+    public(package) fun add_doc(iter: &mut Iter, doc_info: DocsInfo){
+        std::vector::push_back(&mut iter.documents, doc_info);
+
+    }
 }

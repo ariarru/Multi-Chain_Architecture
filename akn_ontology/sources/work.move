@@ -37,7 +37,7 @@ module akn_ontology::work{
         let number_str : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRnumber".to_string());
         let number = std::u64::try_as_u16(utils::myutils::string_to_u64(option::borrow(&number_str)).extract());
         let name : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRname".to_string());
-        
+
         WorkIRI {
             country_name: country_name,
             type_doc: type_doc,
@@ -172,8 +172,16 @@ module akn_ontology::work{
             let step = utils::myutils::remove_white_spaces(s);
             let final_s = utils::myutils::remove_char_from_str(&step, 35); //decimal ascii for #
             option::some(final_s)
-        };
-        opt_str
+        }        
+    }
 
+    public fun check_with_alias(alias: &String, work: &WorkIRI): bool{
+        if(option::is_some(&work.number)){
+            let split = utils::myutils::split(*alias, 46); //46 is decimal ascii for .
+            let alias_num = std::u64::try_as_u16(utils::myutils::string_to_u64(&split[1]).extract());
+
+            if(option::borrow(&alias_num) == option::borrow(&work.number)) return true else return false
+        };
+        return false
     }
 }

@@ -4,6 +4,7 @@ module akn_ontology::manifestation{
     use std::string::{String};
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
+    use iota::vec_map::VecMap;
     //TODO: all the check referred to metadata are to be done off-chain
 
     public struct ManifestationIRI has copy, store, drop{
@@ -24,6 +25,38 @@ module akn_ontology::manifestation{
             dot: b".".to_string(),
             data_format: format
         }
+    }
+
+    public fun new_from_vecmap(manifest_info: &mut VecMap<String, String>) : ManifestationIRI {
+        //create basic instance
+        let mut instance = ManifestationIRI {
+            authoring_info: option::none<String>(),
+            manifestation_date: option::none<u64>(),
+            annotation: option::none<String>(),
+            dot: b".".to_string(),
+            data_format: b"akn".to_string(),
+        };
+
+        //look for data inside the VecMap for info
+        if(manifest_info.contains(&b"FRBRauthor".to_string())){
+            let (_key, auth) = manifest_info.remove(&b"FRBRauthor".to_string());
+            let clean_str = utils::myutils::remove_white_spaces(&auth);
+            set_authoring_info(clean_str, &mut instance);
+        };
+        if(manifest_info.contains(&b"FRBRdate".to_string())){
+            let (_key, date) = manifest_info.remove(&b"FRBRdate".to_string());
+            set_date(utils::myutils::string_to_u64(&date).extract(), &mut instance);
+        };
+        if(manifest_info.contains(&b"annotation".to_string())){
+            let (_key, notes) = manifest_info.remove(&b"annotation".to_string());
+            set_annotation(notes, &mut instance);
+        };
+        if(manifest_info.contains(&b"FRBRformat".to_string())){
+            let (_key, format) = manifest_info.remove(&b"FRBRformat".to_string());
+            instance.data_format = format;
+        };
+        
+        return instance
     }
 
     // == Setters ==

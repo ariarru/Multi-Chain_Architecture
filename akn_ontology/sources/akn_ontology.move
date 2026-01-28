@@ -3,9 +3,7 @@
 module akn_ontology::akn_ontology{
 
 
-    public struct AkomanTosoIRI{}
 
-    
 
 
 }
