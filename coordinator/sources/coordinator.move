@@ -84,6 +84,7 @@ module coordinator::coordinator{
         );
     }
 
+    const EMissinReference : u64 = 748347;
     //update of the iter
     public fun insert_new_document_into_iter(ctx: &mut TxContext, clock: &Clock, iter: &mut Iter,
                     opt_parent: Option<vector<address>>, opt_children: Option<vector<address>>, 
@@ -91,7 +92,11 @@ module coordinator::coordinator{
                     keynoter: address, classification: String, institution: address, 
                     akn_IRI: ItemIRI, status: String, opt_dossier: Option<Dossier>, 
                     info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){
-        //zero: check status string and convert to Status enum
+        
+        //assert has parent
+        assert!(option::is_some_and!(&opt_parent, |v | v.length() > 0 ), EMissinReference);
+        
+        //check status string and convert to Status enum
         let status_enum = coordinator::legislative_document::status_from_string(status, 
                                                                                 opt_dossier,
                                                                                 info_stralcio, 
@@ -119,9 +124,9 @@ module coordinator::coordinator{
             ctx,
             legislative_doc, 
             allowed_people, 
-             opt_parent, 
-             opt_children, 
-             coordinator::iter::get_address(iter)
+            opt_parent, 
+            opt_children, 
+            coordinator::iter::get_address(iter)
         );
     }
 }
