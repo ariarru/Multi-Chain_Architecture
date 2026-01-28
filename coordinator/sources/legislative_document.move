@@ -26,7 +26,7 @@ module coordinator::legislative_document{
         id: UID,
         alias: String,
         date: u64,
-        iniziativa: String,
+        iniziativa: String, //dentro AKN è <docProponent>
         keynoter: address,  //Identity
         classificazione: String,
         istituzione: address,  //Institution
@@ -157,7 +157,7 @@ module coordinator::legislative_document{
     }
     
     #[allow(unused_variable)]
-    public fun from_string(status: String, dossier: Option<Dossier>, stralcio: Option<vector<address>>, accorpamento: Option<vector<address>>): Status {
+    public fun status_from_string(status: String, dossier: Option<Dossier>, stralcio: Option<vector<address>>, accorpamento: Option<vector<address>>): Status {
         let a = b"approvato".to_string();
         let c = b"in corso".to_string();
         let r = b"rifiutato".to_string();

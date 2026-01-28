@@ -27,7 +27,6 @@ module coordinator::iter{
 
     //====Getters====
     public(package) fun get_address(iter: &Iter): address {
-         let id =object::borrow_id(iter);
-        object::id_to_address(id)
+        object::id_address(iter)
     }
 }

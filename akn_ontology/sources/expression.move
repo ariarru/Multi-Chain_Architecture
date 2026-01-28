@@ -14,10 +14,11 @@ module akn_ontology::expression{
     public struct ExpressionIRI has copy, store, drop{
         human_lang_code: Option<String>,
         char: String,
-        identifiers_list : vector<String>,                  //se qui c'è il tempo devo modificare un sacco di cose
-        content_spec_date: Option<u64>,                     //forse da cambiare in String
+        identifiers_list : vector<String>,    //questo contiene FRBRversionNumber e FRBRdate -> TODO:gestire
+        content_spec_date: Option<u64>,          
         authoriality: Option<String>,
-        is_current_version : bool
+        is_current_version : bool,
+      //  version_number: Option<u16>, //va dentro identifiers
     }
 
     // == Contrutor ==
@@ -29,7 +30,8 @@ module akn_ontology::expression{
             identifiers_list : vector<String>[],
             content_spec_date : option::none<u64>(),
             authoriality: option::none<String>(),
-            is_current_version: current_version
+            is_current_version: current_version,
+           // version_number: option::none(),
         }
     }
 
@@ -40,7 +42,8 @@ module akn_ontology::expression{
             identifiers_list : vector<String>[],
             content_spec_date : option::none<u64>(),
             authoriality: option::none<String>(),
-            is_current_version : false
+            is_current_version : false,
+           // version_number: option::none()
         }
     }
 
@@ -64,11 +67,15 @@ module akn_ontology::expression{
         expression.is_current_version = is_current;
     }
 
+    /*public fun set_version_number(num: u16, expression: &mut ExpressionIRI){
+        expression.version_number = option::some(num);
+    }*/
+
     public fun set_from_dictionary(expression_properties: &mut VecMap<String, String>, expr: &mut ExpressionIRI) {
         let mut was_at_least_one = false;
-        if(expression_properties.contains(&b"language".to_string())){
+        if(expression_properties.contains(&b"FRBRlanguage".to_string())){
             was_at_least_one = true;
-            let (_key, lang) = expression_properties.remove(&b"language".to_string());
+            let (_key, lang) = expression_properties.remove(&b"FRBRlanguage".to_string());
             set_language(
                 lang, 
                 expr)
@@ -80,16 +87,16 @@ module akn_ontology::expression{
                 vector[ids],
                 expr);
         };
-        if(expression_properties.contains(&b"specific_date".to_string())){
+        if(expression_properties.contains(&b"FRBRdate".to_string())){
             was_at_least_one = true;
-            let (_key, date) = expression_properties.remove(&b"specific_date".to_string());
+            let (_key, date) = expression_properties.remove(&b"FRBRdate".to_string());
             akn_ontology::expression::set_content_specific_date(
                 utils::myutils::string_to_u64(&date).extract(),
                 expr);
         };
-        if(expression_properties.contains(&b"authoriality".to_string())){
+        if(expression_properties.contains(&b"FRBRauthor".to_string())){
             was_at_least_one = true;
-            let (_key, auth) = expression_properties.remove(&b"authoriality".to_string());
+            let (_key, auth) = expression_properties.remove(&b"FRBRauthor".to_string());
             let clean_str = utils::myutils::remove_white_spaces(&auth);
             akn_ontology::expression::set_authoriality(
                 clean_str,
@@ -102,6 +109,7 @@ module akn_ontology::expression{
                 utils::myutils::boolean_from_str(&is_current).extract(),
                 expr);
         };
+
         assert!(was_at_least_one, EWrongExpressionField);
     
     }
