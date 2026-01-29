@@ -67,7 +67,7 @@ module manage_documents::document{
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 0000000000), 
-            akn_ontology::expression::new(true), 
+            akn_ontology::expression::new(b"ita".to_string(),false, false), 
             manifestation);
         Document {
             id: item_id,

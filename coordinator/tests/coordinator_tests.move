@@ -29,7 +29,7 @@ module coordinator::coordinator_tests{
         let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1295".to_string(), b"disgno di legge".to_string()];
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         let work = akn_ontology::work::new_from_vecmap(&mut work_info, clock.timestamp_ms());
-        let expression = akn_ontology::expression::new(false);
+        let expression = akn_ontology::expression::new(b"ita".to_string(), false, false);
         let manifestation = akn_ontology::manifestation::new(b"akn".to_string());
         let akn_iri = akn_ontology::item::new(work, expression, manifestation);
         print(&akn_ontology::item::get_IRI(&akn_iri));
@@ -101,7 +101,7 @@ module coordinator::coordinator_tests{
         let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1295".to_string(), b"disgno di legge".to_string()];
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         let work = akn_ontology::work::new_from_vecmap(&mut work_info, clock.timestamp_ms());
-        let expression = akn_ontology::expression::new(false);
+        let expression = akn_ontology::expression::new(b"ita".to_string(), false, false);
         let manifestation = akn_ontology::manifestation::new(b"akn".to_string());
         let akn_iri = akn_ontology::item::new(work, expression, manifestation);
         print(&akn_ontology::item::get_IRI(&akn_iri));

@@ -25,7 +25,6 @@ module manage_documents::manage_documents {
                                country_name : String, 
                                type_of_doc: String, 
                                clock: &Clock, 
-                               is_current_version: bool, 
                                expression_properties: &mut VecMap<String, String>,
                                ctx : &mut TxContext){
 
@@ -33,8 +32,7 @@ module manage_documents::manage_documents {
             country_name, 
             type_of_doc, 
             clock.timestamp_ms());
-        let mut expressionIRI = akn_ontology::expression::new(
-            is_current_version);
+        let mut expressionIRI = akn_ontology::expression::new_from_vecmap(expression_properties);
         if( !expression_properties.is_empty()){
             akn_ontology::expression::set_from_dictionary(
                 expression_properties, 
@@ -82,7 +80,7 @@ module manage_documents::manage_documents {
                                 people: vector<address>, //Bundle info
                                 document_hash: vector<u8>, new_alias: Option<String>, //Document info
                                 country_name : String,  type_of_doc: String, clock: &Clock, //Work info
-                                is_current_version: Option<bool>,  expression_properties: &mut VecMap<String, String>, //Expression info
+                                expression_properties: &mut VecMap<String, String>, //Expression info
                                 ctx: &mut TxContext,){ 
         
         //prendo colui che vuole invocare il metodo
@@ -98,17 +96,8 @@ module manage_documents::manage_documents {
             type_of_doc, 
             clock.timestamp_ms());
         
-        //check for Optional current version
-        let mut current_version =false;
-        if (is_current_version.contains(&true)) current_version =  true;
-
-        let mut expressionIRI = akn_ontology::expression::new(
-            current_version);
-        if( !expression_properties.is_empty()){
-            akn_ontology::expression::set_from_dictionary(
-                expression_properties, 
-                &mut expressionIRI);
-        };
+        
+        let expressionIRI = akn_ontology::expression::new_from_vecmap(expression_properties);
 
         //check for Optional new alias
         let mut identifier = old_doc.alias();
@@ -175,7 +164,6 @@ module manage_documents::manage_documents {
             b"it".to_string(), 
             b"bill".to_string(), 
             &clock, 
-            true, 
             &mut empty_vec_map, 
             test_scenario::ctx(scenario));
 
@@ -233,7 +221,6 @@ module manage_documents::manage_documents {
             b"it".to_string(), 
             b"bill".to_string(), 
             &clock, 
-            true, 
             &mut empty_vec_map, 
             test_scenario::ctx(scenario));
 
@@ -297,7 +284,6 @@ module manage_documents::manage_documents {
             b"it".to_string(), 
             b"bill".to_string(), 
             &clock, 
-            true, 
             &mut empty_vec_map, 
             test_scenario::ctx(scenario));
 
@@ -361,7 +347,6 @@ module manage_documents::manage_documents {
             b"it".to_string(), 
             b"bill".to_string(), 
             &clock, 
-            true, 
             &mut empty_vec_map, 
             test_scenario::ctx(scenario));
 
@@ -446,7 +431,6 @@ module manage_documents::manage_documents {
             b"it".to_string(), 
             b"bill".to_string(), 
             &clock, 
-            true, 
             &mut empty_vec_map, 
             test_scenario::ctx(scenario));
         

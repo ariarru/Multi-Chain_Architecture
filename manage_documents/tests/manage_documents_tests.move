@@ -63,7 +63,6 @@ module manage_documents::manage_documents_tests {
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 &clock, 
-                true, 
                 &mut empty_vec_map,
                 test_scenario::ctx(scenario));
         };
@@ -110,7 +109,6 @@ module manage_documents::manage_documents_tests {
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 &clock, 
-                true, 
                 &mut empty_vec_map,
                 test_scenario::ctx(scenario));
         };
@@ -155,7 +153,6 @@ module manage_documents::manage_documents_tests {
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 &clock, 
-                true, 
                 &mut empty_vec_map,
                 test_scenario::ctx(scenario));
         };
@@ -181,7 +178,6 @@ module manage_documents::manage_documents_tests {
                 b"it".to_string(), 
                 b"bill".to_string(), 
                 &clock, 
-                std::option::some(true), 
                 &mut vec_map,
                 test_scenario::ctx(scenario));
             
