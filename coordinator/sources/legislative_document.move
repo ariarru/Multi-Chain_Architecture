@@ -116,7 +116,7 @@ module coordinator::legislative_document{
         Error(u64)
     }
 
-    //===Constructors====
+    //===DocsInfo Constructors====
     public fun new_docs_info( alias: String, status: Status, time: u64, refers_to: address): DocsInfo{
         DocsInfo{
             alias: alias,
@@ -134,6 +134,11 @@ module coordinator::legislative_document{
             refers_to: get_address(legislative_document)
         }
     }
+
+    //=====Getters============
+    public fun get_alias(doc: &DocsInfo) : String{
+        doc.alias
+    } 
 
     //===Status Constructors====
     public(package) fun approved(): Status {Status::Approved}
@@ -180,5 +185,10 @@ module coordinator::legislative_document{
 
     public fun get_info_stralcio(){} //TODO: implement
     public fun get_info_accorpamento(){} //TODO: implement
+
+    //====Setters=====
+    public(package) fun set_update_status(doc: &mut LegislativeDocument, status: Status){
+            doc.status = status;
+    }
 
 }

@@ -40,12 +40,12 @@ module akn_ontology::manifestation{
         //look for data inside the VecMap for info
         if(manifest_info.contains(&b"FRBRauthor".to_string())){
             let (_key, auth) = manifest_info.remove(&b"FRBRauthor".to_string());
-            let clean_str = utils::myutils::remove_white_spaces(&auth);
-            set_authoring_info(clean_str, &mut instance);
+            let mut clean_str = akn_ontology::akn_ontology::elaborate_str(option::some(auth), 35);
+            set_authoring_info(clean_str.extract(), &mut instance);
         };
         if(manifest_info.contains(&b"FRBRdate".to_string())){
             let (_key, date) = manifest_info.remove(&b"FRBRdate".to_string());
-            set_date(utils::myutils::string_to_u64(&date).extract(), &mut instance);
+            set_date(utils::date_time::string_to_ms(date), &mut instance);
         };
         if(manifest_info.contains(&b"annotation".to_string())){
             let (_key, notes) = manifest_info.remove(&b"annotation".to_string());

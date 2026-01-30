@@ -1,6 +1,6 @@
 module coordinator::wrapper{
     
-    use coordinator::legislative_document::{LegislativeDocument, DocsInfo};
+    use coordinator::legislative_document::{LegislativeDocument, DocsInfo, Status};
 
     const ELegislativeDocumentAccessDenied : u64 = 401;
 
@@ -34,5 +34,19 @@ module coordinator::wrapper{
         assert!(wrapper.accessList.contains(&sender), ELegislativeDocumentAccessDenied);
         //return docs info
         coordinator::legislative_document::new_docs_info_from_legislative_document(&wrapper.doc)
+    }
+
+    //===Setters===
+    public fun update_status(ctx: &mut TxContext, wrapper: &mut LegislativeDocumentWrapper, new_status: Status){
+        let sender = tx_context::sender(ctx);
+        assert!(wrapper.accessList.contains(&sender), ELegislativeDocumentAccessDenied);
+
+        coordinator::legislative_document::set_update_status( &mut wrapper.doc, new_status);
+    }
+
+    //===Functions====
+    //check if person is within the allowed people list
+    public fun is_allowed(wrap: &mut LegislativeDocumentWrapper, person: &address): bool{
+        return std::vector::contains(&wrap.accessList, person)
     }
 }

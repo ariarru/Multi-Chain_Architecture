@@ -97,7 +97,7 @@ module akn_ontology::expression{
             was_at_least_one = true;
             let (_key, date) = expression_properties.remove(&b"FRBRdate".to_string());
             set_content_specific_date(
-                utils::myutils::string_to_u64(&date).extract(),
+                utils::date_time::string_to_ms(date),
                 expr);
         };
         if(expression_properties.contains(&b"FRBRversionNumber".to_string())){
@@ -108,15 +108,23 @@ module akn_ontology::expression{
         if(expression_properties.contains(&b"FRBRauthor".to_string())){
             was_at_least_one = true;
             let (_key, auth) = expression_properties.remove(&b"FRBRauthor".to_string());
-            let clean_str = utils::myutils::remove_white_spaces(&auth);
+            let mut clean_str = akn_ontology::akn_ontology::elaborate_str(option::some(auth), 35);
             set_authoriality(
-                clean_str,
+                clean_str.extract(),
                 expr);
         };
 
         if(expression_properties.contains(&b"is_current_version".to_string())){
             was_at_least_one = true;
             let (_key, is_current) = expression_properties.remove(&b"is_current_version".to_string());
+            akn_ontology::expression::set_is_current_version(
+                utils::myutils::boolean_from_str(&is_current).extract(),
+                expr);
+        };
+
+        if(expression_properties.contains(&b"is_original".to_string())){
+            was_at_least_one = true;
+            let (_key, is_current) = expression_properties.remove(&b"is_original".to_string());
             akn_ontology::expression::set_is_current_version(
                 utils::myutils::boolean_from_str(&is_current).extract(),
                 expr);

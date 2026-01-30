@@ -10,6 +10,7 @@ module akn_ontology::akn_ontology_tests{
     use akn_ontology::expression;
     use akn_ontology::manifestation;
     use akn_ontology::item;
+    use akn_ontology::akn_ontology::elaborate_str;
 
     //const ENotImplemented: u64 = 0;
     const EWrongIRI : u64 = 1;
@@ -136,7 +137,7 @@ module akn_ontology::akn_ontology_tests{
             1090404000000, 
             &mut expression);
         let iri = &expression::get_IRI(&expression, &work);
-        print(iri);
+        //print(iri);
         assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@2004-07-21".to_string(), EWrongIRI);
     }
 
@@ -160,14 +161,14 @@ module akn_ontology::akn_ontology_tests{
         expression::set_content_specific_date(dates,  &mut expression);
         expression::set_version(b"2010-01-01".to_string(), &mut expression);
         let first_iri = &expression::get_IRI(&expression, &work);
-        print(first_iri);
+        //print(first_iri);
         assert!(first_iri == b"/akn/sl/act/2004-02-13/18331/esp@2009-12-12;2010-01-01".to_string(), EWrongIRI);
 
         work::set_distinctive_number(
             5, 
             &mut work);
         let second_iri = &expression::get_IRI(&expression, &work);
-        print(second_iri);
+        //print(second_iri);
         assert!(second_iri == b"/akn/sl/act/2004-02-13/5/esp@2009-12-12;2010-01-01".to_string(), EWrongIRI)
 
     }
@@ -276,6 +277,12 @@ module akn_ontology::akn_ontology_tests{
         assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@2004-07-21/CIRSFID/2011-07-15.akn".to_string(), EWrongIRI);
     }
 
-    
+    #[test]
+    fun test_elab_function(){
+        let s = b"#sentiamo".to_string();
+        let r = elaborate_str(option::some(s), 35);
+        //print(r.borrow());
+        assert!(utils::myutils::equals(&b"sentiamo".to_string(), r.borrow()));
+    }
 }
 

@@ -34,9 +34,15 @@ module akn_ontology::work{
         let (_, type_doc) = work_info.remove(&b"typeOfDoc".to_string()); 
         let subtype : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRsubtype".to_string());
         let author: Option<String> = iota::vec_map::try_get(work_info, &b"FRBRauthor".to_string());
-        let number_str : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRnumber".to_string());
-        let number = std::u64::try_as_u16(utils::myutils::string_to_u64(option::borrow(&number_str)).extract());
-        let name : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRname".to_string());
+        //TODO: handle misdirections
+        let mut number = option::none<u16>();
+        let mut name = option::none<String>();
+        if(work_info.contains(&b"FRBRnumber".to_string())){
+            let number_str : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRnumber".to_string());
+            number = std::u64::try_as_u16(utils::myutils::string_to_u64(option::borrow(&number_str)).extract());
+        } else {
+            name = iota::vec_map::try_get(work_info, &b"FRBRname".to_string());
+        };
 
         WorkIRI {
             country_name: country_name,
@@ -176,6 +182,7 @@ module akn_ontology::work{
     }
 
     public fun check_with_alias(alias: &String, work: &WorkIRI): bool{
+        //TODO: handle when there is name and not number
         if(option::is_some(&work.number)){
             let split = utils::myutils::split(*alias, 46); //46 is decimal ascii for .
             let alias_num = std::u64::try_as_u16(utils::myutils::string_to_u64(&split[1]).extract());

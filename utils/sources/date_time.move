@@ -139,4 +139,61 @@ module utils::date_time{
 
         }
     }
+
+    //input format: AAAA-MM-DD
+    public fun string_to_ms(date_str: String): u64 {
+        let divided_str = utils::myutils::split(date_str, 45);
+        assert!(divided_str.length() == 3, EInvalidDate);
+        
+        // Parse year, month, and day from the split strings
+        let year_str = divided_str[0].into_bytes();
+        let month_str = divided_str[1].into_bytes();
+        let day_str = divided_str[2].into_bytes();
+        
+        assert!(year_str.length() == 4, EInvalidDate);
+        assert!(month_str.length() == 2, EInvalidDate);
+        assert!(day_str.length() == 2, EInvalidDate);
+        
+        // Convert year string to u64
+        let year : u64 = ((year_str[0] - 48) as u64) * 1000 + 
+                   ((year_str[1] - 48) as u64) * 100 + 
+                   ((year_str[2] - 48) as u64) * 10 + 
+                   ((year_str[3] - 48) as u64);
+        
+        // Convert month string to u64
+        let month: u64 = ((month_str[0] - 48) as u64) * 10 + 
+                    ((month_str[1] - 48) as u64);
+        
+        // Convert day string to u64
+        let day: u64 = ((day_str[0] - 48) as u64) * 10 + 
+                  ((day_str[1] - 48) as u64);
+        
+        // Validate date components
+        assert!(year >= 1970, EInvalidDate);
+        assert!(month >= 1 && month <= 12, EInvalidDate);
+        assert!(day >= 1 && day <= days_in_month(month, year), EInvalidDate);
+        
+        // Calculate total days from 1970-01-01
+        let mut total_days = 0;
+        
+        // Add days for all years before the target year
+        let mut y = 1970;
+        while (y < year) {
+            total_days = total_days + if (is_leap_year(y)) { 366 } else { 365 };
+            y = y + 1;
+        };
+        
+        // Add days for all months before the target month
+        let mut m = 1;
+        while (m < month) {
+            total_days = total_days + days_in_month(m, year);
+            m = m + 1;
+        };
+        
+        // Add days for the current month (day - 1 since we start from day 1)
+        total_days = total_days + (day - 1);
+        
+        // Convert to milliseconds (86,400,000 ms per day)
+        return total_days * 86_400_000
+    }
 }

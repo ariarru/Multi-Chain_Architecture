@@ -2,7 +2,7 @@
 #[test_only]
 module utils::utils_tests{
     use utils::myutils;
-    //use std::debug::{print};
+    use std::debug::{print};
 
     #[test]
     fun test_utils() {
@@ -88,6 +88,21 @@ module utils::utils_tests{
         assert!(option::contains(&t_num, &123456));
         let r_num =utils::myutils::string_to_u64(&r);
         assert!(option::contains(&r_num, &12000));
+    }
+
+    #[test]
+    fun test_date_str_to_u64(){
+        //hopefully they are not crafted to match
+        let d = b"2026-01-30".to_string();
+        let n =utils::date_time::string_to_ms(d);
+        //print(&n);
+        assert!(n==1769731200000);
+        let d = b"1997-12-03".to_string();
+        assert!(utils::date_time::string_to_ms(d)==881107200000);
+        let d = b"1986-12-25".to_string();
+        assert!(utils::date_time::string_to_ms(d)==535852800000);
+        let d = b"2001-04-12".to_string();
+        assert!(utils::date_time::string_to_ms(d)==987033600000);
     }
 }
 

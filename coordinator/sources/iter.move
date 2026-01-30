@@ -6,7 +6,9 @@ Vettore di documenti astratti
 
 module coordinator::iter{
     
-    use coordinator::legislative_document::{DocsInfo};
+    use coordinator::legislative_document::{DocsInfo};    
+    use std::string::{String};
+
 
     public struct Iter has key{
         id: UID,
@@ -28,6 +30,21 @@ module coordinator::iter{
     //====Getters====
     public(package) fun get_address(iter: &Iter): address {
         object::id_address(iter)
+    }
+
+    //public fun get_iter_info() : vector
+
+    public fun print_iter_as_string(iter: &Iter) : String {
+        let mut i = 0;
+        let tot_docs = iter.documents.length();
+        let mut str = b"".to_string();
+        while(i < tot_docs){
+            str.append(iter.documents[i].get_alias());
+            if(i!= (tot_docs-1)) str.append(b" - ".to_string());
+            i= i+1;
+        };
+
+        str
     }
 
     //===Functions===
