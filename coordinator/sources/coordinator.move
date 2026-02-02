@@ -7,8 +7,10 @@ module coordinator::coordinator{
     use akn_ontology::item::{ItemIRI};
     use coordinator::dossier::{Dossier}; //perchè in questo caso lo considero pubblico
     use coordinator::iter::{Iter};
+    use convert::convert;
 
     //TODO: fix institution: when is it declared as address, where do I get that from?
+    //create a new document, its representation and a new iter to track it
     public fun new_iter(ctx: &mut TxContext, clock: &Clock, opt_parent: Option<vector<address>>, 
                     opt_children: Option<vector<address>>, allowed_people: vector<address>,
                     alias: String, iniziativa: String, keynoter: address, classification: String, 
@@ -43,10 +45,13 @@ module coordinator::coordinator{
             ctx,
             legislative_doc, 
             allowed_people, 
-             opt_parent, 
-             opt_children, 
-             iter_addr
+            opt_parent, 
+            opt_children, 
+            iter_addr
         );
+
+        convert::new_event_on_coordinator(object::id_from_address(iter_addr), alias, akn_IRI, opt_parent);
+
     }
 
     //maybe just for tests?
@@ -128,6 +133,7 @@ module coordinator::coordinator{
             opt_children, 
             coordinator::iter::get_address(iter)
         );
+
     }
 }
 

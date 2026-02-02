@@ -9,6 +9,8 @@ MoveStdlib = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b82
 Iota = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/iota-framework" }
 intelligible_identity = { local = "../intelligible_identity"}
 akn_ontology = { local = "../akn_ontology"}
+convert = {local = "../convert"}
+
 #technically i need the next one only for tests
 manage_documents = {local = "../manage_documents"}
 

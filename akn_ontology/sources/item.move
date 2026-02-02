@@ -9,7 +9,7 @@ module akn_ontology::item{
 
     //TODO: probably all the check referred to metadata are to be done off-chain
 
-    public struct ItemIRI has drop, store{
+    public struct ItemIRI has copy, drop, store{
         work: WorkIRI,
         expression: ExpressionIRI,
         component: Option<String>,              //TODO: define and implement
