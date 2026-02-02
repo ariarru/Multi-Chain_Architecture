@@ -2,7 +2,7 @@
 
 [move]
 version = 3
-manifest_digest = "ED63FD49962DE44128543EA3A4A6D0994AE9BEE33D13F68CEAB4F13AD41054E6"
+manifest_digest = "1C5422417C70CA8EC6AD76F12AE51F38E1D898F9EDA70BAFC837DED16248BCD5"
 deps_digest = "F8BBB0CCB2491CA29A3DF03D6F92277A4F3574266507ACD77214D37ECA3F3082"
 dependencies = [
   { id = "Iota", name = "Iota" },
@@ -29,6 +29,6 @@ flavor = "iota"
 
 [env.testnet]
 chain-id = "2304aa97"
-original-published-id = "0x578e0e09c462484af4a67ebe78a9149b308ac1cc294c60e2728155e91f30e4f8"
-latest-published-id = "0x578e0e09c462484af4a67ebe78a9149b308ac1cc294c60e2728155e91f30e4f8"
+original-published-id = "0x7e6d2a19dc9911e45783c105d6235bc70352833772279ddd8c0d5d8dd3eccfd0"
+latest-published-id = "0x7e6d2a19dc9911e45783c105d6235bc70352833772279ddd8c0d5d8dd3eccfd0"
 published-version = "1"

@@ -60,7 +60,7 @@ module convert::convert{
 
     public fun signal_doc_to_coordinator(){
         //gestione dati per GraphQL
-        event::emit(); //TODO: implement
+        //event::emit(); //TODO: implement
     }
 
 }

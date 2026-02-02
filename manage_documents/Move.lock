@@ -76,6 +76,6 @@ flavor = "iota"
 
 [env.testnet]
 chain-id = "2304aa97"
-original-published-id = "0xefb57b389f64f773ae348315a05fb3f0090128fb0859d834dd1948a1775f636b"
-latest-published-id = "0xefb57b389f64f773ae348315a05fb3f0090128fb0859d834dd1948a1775f636b"
+original-published-id = "0x4084f51688a3442b4f41f23e162858c83a888ccd32b6f8dee474efebe4c6d59e"
+latest-published-id = "0x4084f51688a3442b4f41f23e162858c83a888ccd32b6f8dee474efebe4c6d59e"
 published-version = "1"

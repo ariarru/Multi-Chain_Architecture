@@ -93,3 +93,11 @@ dependencies = [
 compiler-version = "1.2.2-rc"
 edition = "2024.beta"
 flavor = "iota"
+
+[env]
+
+[env.testnet]
+chain-id = "2304aa97"
+original-published-id = "0xa2b4abe443ac92ab3f29caac1d0e88d3f22a271e2e8330af98b10d17d7362b70"
+latest-published-id = "0xa2b4abe443ac92ab3f29caac1d0e88d3f22a271e2e8330af98b10d17d7362b70"
+published-version = "1"
