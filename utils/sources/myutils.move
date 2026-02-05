@@ -156,13 +156,22 @@ module utils::myutils{
     }
 
     //convert string to bool
-    public fun boolean_from_str(str: &String): Option<bool>{
+    public fun str_to_bool(str: &String): Option<bool>{
         if(str == b"True".to_string() || str == b"true".to_string()){
             return option::some(true)
         } else if (str == b"False".to_string() || str == b"false".to_string()){
             return option::some(false)
         };
         option::none()
+    }
+
+    //convert bool to string
+    public fun bool_to_str(b: bool) : String {
+        if(b){
+            return b"true".to_string()
+        };
+        return b"false".to_string()
+        
     }
 
     //remove white spaces 

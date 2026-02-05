@@ -118,7 +118,7 @@ module akn_ontology::expression{
             was_at_least_one = true;
             let (_key, is_current) = expression_properties.remove(&b"is_current_version".to_string());
             akn_ontology::expression::set_is_current_version(
-                utils::myutils::boolean_from_str(&is_current).extract(),
+                utils::myutils::str_to_bool(&is_current).extract(),
                 expr);
         };
 
@@ -126,7 +126,7 @@ module akn_ontology::expression{
             was_at_least_one = true;
             let (_key, is_current) = expression_properties.remove(&b"is_original".to_string());
             akn_ontology::expression::set_is_current_version(
-                utils::myutils::boolean_from_str(&is_current).extract(),
+                utils::myutils::str_to_bool(&is_current).extract(),
                 expr);
         };
 
@@ -187,6 +187,32 @@ module akn_ontology::expression{
             iri.append(as_vec[0]);
         };
         return iri
+    }
+
+    public(package) fun get_vecmap(expr : &ExpressionIRI) : VecMap<String, String> {
+        let mut keys = vector[b"FRBRlanguage".to_string(), 
+                                        b"is_current_version".to_string(), 
+                                        b"is_original".to_string()];
+        let mut val : vector<String> = vector[expr.human_lang_code, 
+                                            utils::myutils::bool_to_str(expr.is_current_version), 
+                                            utils::myutils::bool_to_str(expr.is_original)];
+
+        if(expr.content_spec_date.is_some()){
+            keys.push_back(b"FRBRdate".to_string());
+            val.push_back(utils::date_time::ms_to_string((*expr.content_spec_date.borrow())));
+        };
+
+        if(expr.authoriality.is_some()){
+            keys.push_back(b"FRBRauthor".to_string());
+            val.push_back(expr.authoriality.to_vec()[0].to_string());
+        };
+
+        if(expr.identifier_version_number.is_some()){
+            keys.push_back(b"FRBRversionNumber".to_string());
+            val.push_back(expr.identifier_version_number.to_vec()[0].to_string());
+        };
+
+        iota::vec_map::from_keys_values(keys, val)
     }
 
     //getters for test, probably to remove

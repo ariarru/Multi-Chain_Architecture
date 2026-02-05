@@ -19,4 +19,15 @@ module coordinator::dossier{
     //IL DOSSIER POTREBBE ESSERE ANCHE SOLO UN SINGOLO FILE
     //https://www.senato.it/service/PDF/PDFServer/BGT/1446429.pdf
     
+    public fun new(hash: vector<u8>) : Dossier{
+        Dossier { document_hash: hash }
+    }
+
+    public fun new_with_wrap(ctx: &mut TxContext, hash: vector<u8>, people: vector<address>) : DossierWrapper{
+        DossierWrapper {
+            id: object::new(ctx),
+            dossier : new(hash),
+            allowed : people,
+        }
+    }
 }

@@ -25,15 +25,16 @@ module convert::convert{
     //first layer
     public fun new_event_on_coordinator(id: ID, alias: String, iri: ItemIRI, opt_parent: Option<vector<address>>){
         let mut p = option::none<address>();
-
-        if(opt_parent.borrow().length() > 1){
-            //se risultato di accorpamento, mettere address di iter
-            p= option::some(object::id_to_address(&id));
-        }
-        else if(opt_parent.borrow().length() > 0){
-            p = option::some(opt_parent.borrow()[0]);
+        if(opt_parent.is_some()){
+            if(opt_parent.borrow().length() > 1){
+                //se risultato di accorpamento, mettere address di iter
+                p= option::some(object::id_to_address(&id));
+            }
+            else if(opt_parent.borrow().length() > 0){
+                p = option::some(opt_parent.borrow()[0]);
+            };
         };
-
+        
         //gestione dati per GraphQL
         event::emit(DocumentLoadEvent{
             iter_id: id,
@@ -49,18 +50,35 @@ module convert::convert{
     //info utili e necessarie per fun 
      public struct ToSecondLayer has copy, drop{
         alias: String,
-        akn: ItemIRI,
+        hash: vector<u8>,
+        work_info: VecMap<String, String>,
+        expression_info: VecMap<String, String>,
+        manifestation_info: VecMap<String, String>,
         parent: Option<address>,
-
+        allowed_people: vector<address>, //TODO: capisci come gestire
     }
     public struct DocumentSendEvent has copy, drop {
         iter_id: ID,
-        data: ToFirstLayer,
+        data: ToSecondLayer,
     }
 
-    public fun signal_doc_to_coordinator(){
+    public fun signal_doc_to_coordinator(id: ID, alias: String, hash: vector<u8>, akn_iri: ItemIRI, parent: Option<address>, allowed_people: vector<address>){
+       
+       let (work_info, expression_info, manifestation_info) = akn_ontology::item::get_info(&akn_iri);
+       
         //gestione dati per GraphQL
-        //event::emit(); //TODO: implement
+        event::emit(DocumentSendEvent{
+            iter_id: id,
+            data: ToSecondLayer {
+            alias: alias,
+            hash: hash,
+            work_info: work_info,
+            expression_info: expression_info,
+            manifestation_info: manifestation_info,
+            parent: parent,
+            allowed_people: allowed_people,
+            },
+        });
     }
 
 }

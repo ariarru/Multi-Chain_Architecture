@@ -25,6 +25,7 @@ module coordinator::legislative_document{
     public struct LegislativeDocument has key, store{
         id: UID,
         alias: String,
+        hash: vector<u8>,
         date: u64,
         iniziativa: String, //dentro AKN è <docProponent>
         keynoter: address,  //Identity
@@ -35,7 +36,7 @@ module coordinator::legislative_document{
     }
 
     //===Constructors====
-    public fun new(ctx: &mut TxContext, alias: String, time: u64,
+    public fun new(ctx: &mut TxContext, alias: String, time: u64, hash:vector<u8>,
                 initiative: String, keynoter: address, classification: String, 
                    institution: address, akn_IRI: ItemIRI, status: Status 
                    ) : LegislativeDocument{
@@ -52,6 +53,7 @@ module coordinator::legislative_document{
         let doc = LegislativeDocument{
             id: id,
             alias: alias,
+            hash: hash,
             date: time,
             iniziativa: initiative,
             keynoter: keynoter,

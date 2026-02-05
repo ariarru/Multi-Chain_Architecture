@@ -104,6 +104,26 @@ module akn_ontology::manifestation{
         return iri
     }
 
+    public(package) fun get_vecmap(manifestation: &ManifestationIRI) : VecMap<String, String>{
+        let mut keys : vector<String> = vector[b"FRBRformat".to_string()];
+        let mut val : vector<String> = vector[manifestation.data_format];
+
+        if(manifestation.authoring_info.is_some()){
+            keys.push_back(b"FRBRauthor".to_string());
+            val.push_back(manifestation.authoring_info.to_vec()[0]);
+        };
+        if(manifestation.manifestation_date.is_some()){
+            keys.push_back(b"FRBRdate".to_string());
+            val.push_back(utils::date_time::ms_to_string(manifestation.manifestation_date.to_vec()[0]));
+        };
+        if(manifestation.annotation.is_some()){
+            keys.push_back(b"annotation".to_string());
+            val.push_back(manifestation.annotation.to_vec()[0]);
+        };
+
+        iota::vec_map::from_keys_values(keys, val)
+    }
+
     //getters for test, probably to remove
     public(package) fun authoring_info(manifestation: &ManifestationIRI): String{
         if(manifestation.authoring_info.is_some()){

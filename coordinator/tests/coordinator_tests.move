@@ -26,16 +26,15 @@ module coordinator::coordinator_tests{
         //definisco alias
         let alias = b"S.1295".to_string();
         //definizione akn_IRI 
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
-        let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1295".to_string(), b"disgno di legge".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+        let work_v = vector<String>[b"ita".to_string(),b"2025-11-06".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1295".to_string(), b"disgno di legge".to_string()];
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
-        let work = akn_ontology::work::new_from_vecmap(&mut work_info, clock.timestamp_ms());
-        let expression = akn_ontology::expression::new(b"ita".to_string(), false, false);
-        let manifestation = akn_ontology::manifestation::new(b"akn".to_string());
-        let akn_iri = akn_ontology::item::new(work, expression, manifestation);
-        print(&akn_ontology::item::get_IRI(&akn_iri));
-        //check corrispondenza work e alias -> dove e quando farlo?
-        assert!(akn_ontology::work::check_with_alias(&alias, &work));
+        let expr_k = vector<String>[b"FRBRlanguage".to_string()];
+        let expr_v = vector<String>[b"ita".to_string()];
+
+        let man_k = vector<String>[ b"FRBRformat".to_string()];
+        let man_v = vector<String>[ b"akn".to_string()];
+
         //altre variabili
         let teseo = b"REATI INFORMATICI, BASI DI DATI, TUTELA DELLA RISERVATEZZA".to_string();  
         
@@ -62,11 +61,14 @@ module coordinator::coordinator_tests{
                 option::none(), 
                 people, 
                 alias, 
+                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a",
                 b"senatrice (STEFANI)".to_string(), 
                 @0x0000112, 
                 teseo, 
                 object::id_address(&senato), 
-                akn_iri, 
+                &mut work_info, 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -96,23 +98,16 @@ module coordinator::coordinator_tests{
 
         //definisco alias
         let alias = b"S.1279".to_string();
+        let content = b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a";
         //definizione akn_IRI 
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
-        let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+        let work_v = vector<String>[b"ita".to_string(), b"2026-01-01".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
 
         let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
         let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
 
         let man_k = vector<String>[ b"FRBRformat".to_string()];
         let man_v = vector<String>[ b"akn".to_string()];
-
-        let akn_iri = akn_ontology::item::new_from_vecmaps(
-                                        clock.timestamp_ms(), 
-                                        &mut  iota::vec_map::from_keys_values(work_k, work_v), 
-                                        &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                                        &mut iota::vec_map::from_keys_values(man_k, man_v));
-        
-        print(&akn_ontology::item::get_IRI(&akn_iri));
         //check corrispondenza work e alias -> dove e quando farlo?
         //assert!(akn_ontology::work::check_with_alias(&alias, &work));
         
@@ -143,11 +138,14 @@ module coordinator::coordinator_tests{
                 option::none(), 
                 people, 
                 alias, 
+                content,
                 b"regionale".to_string(), 
                 @0x0000112, 
                 teseo, 
                 object::id_address(&senato), 
-                akn_iri, 
+            &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                    &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                    &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -202,23 +200,15 @@ module coordinator::coordinator_tests{
             //definisco alias
             let alias_c = b"C.976".to_string();
             //definizione akn_IRI 
-            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
-            let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#camera".to_string(), b"976".to_string(), b"disgno di legge".to_string()];
+            let work_k= vector<String>[b"FRBRcountry".to_string(),b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-05".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#camera".to_string(), b"976".to_string(), b"disgno di legge".to_string()];
 
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_current_version".to_string()];
             let expr_v = vector<String>[b"it".to_string(), b"2025-11-05".to_string(), b"main".to_string(), b"#camera".to_string(), b"false".to_string()];
 
             let man_k = vector<String>[  b"FRBRformat".to_string()];
             let man_v = vector<String>[b"akn".to_string()];
-
-            let akn_iri = akn_ontology::item::new_from_vecmaps(
-                                            clock.timestamp_ms(), 
-                                            &mut  iota::vec_map::from_keys_values(work_k, work_v), 
-                                            &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                                            &mut iota::vec_map::from_keys_values(man_k, man_v));
             
-            print(&akn_ontology::item::get_IRI(&akn_iri));
-
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
                 test_scenario::ctx(scenario), 
@@ -228,11 +218,14 @@ module coordinator::coordinator_tests{
                 option::none(), 
                 people, 
                 alias_c, 
+                b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
                 b"regionale".to_string(), 
                 @0xc009, 
                 teseo, 
                 object::id_address(&camera), 
-                akn_iri, 
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(), 
                 option::none(), 
@@ -291,8 +284,8 @@ module coordinator::coordinator_tests{
             //definisco alias
             let alias = b"S.1279".to_string();
             //definizione akn_IRI 
-            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
-            let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-05".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
 
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
             let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
@@ -300,17 +293,9 @@ module coordinator::coordinator_tests{
             let man_k = vector<String>[ b"FRBRformat".to_string()];
             let man_v = vector<String>[ b"akn".to_string()];
 
-            let akn_iri = akn_ontology::item::new_from_vecmaps(
-                                            clock.timestamp_ms(), 
-                                            &mut  iota::vec_map::from_keys_values(work_k, work_v), 
-                                            &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                                            &mut iota::vec_map::from_keys_values(man_k, man_v));
-            
-            print(&akn_ontology::item::get_IRI(&akn_iri));
-            //check corrispondenza work e alias -> dove e quando farlo?
+                    //check corrispondenza work e alias -> dove e quando farlo?
             //assert!(akn_ontology::work::check_with_alias(&alias, &work));
             
-
             //devo capire gestione iter
             coordinator::coordinator::new_iter(
                 test_scenario::ctx(scenario), 
@@ -319,11 +304,14 @@ module coordinator::coordinator_tests{
                 option::none(), 
                 people, 
                 alias, 
+                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a",
                 b"regionale".to_string(), 
                 @0x0000112, 
                 teseo, 
                 object::id_address(&senato), 
-                akn_iri, 
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                &mut iota::vec_map::from_keys_values(man_k, man_v), 
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -364,23 +352,14 @@ module coordinator::coordinator_tests{
             //new alias
             let new_alias = b"S.1279-B".to_string();
             //definizione akn_IRI 
-            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRname".to_string()];
-            let work_v = vector<String>[b"ita".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1279-B".to_string()];
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-06".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1279-B".to_string()];
 
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
             let expr_v = vector<String>[b"it".to_string(), b"2025-11-06".to_string(), b"#senato".to_string(), b"true".to_string()];
 
             let man_k = vector<String>[ b"FRBRformat".to_string()];
-            let man_v = vector<String>[ b"akn".to_string()];
-
-            let akn_iri = akn_ontology::item::new_from_vecmaps(
-                                            clock.timestamp_ms(), 
-                                            &mut  iota::vec_map::from_keys_values(work_k, work_v), 
-                                            &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                                            &mut iota::vec_map::from_keys_values(man_k, man_v));
-            
-            print(&akn_ontology::item::get_IRI(&akn_iri));
-       
+            let man_v = vector<String>[ b"akn".to_string()];       
 
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
@@ -391,11 +370,14 @@ module coordinator::coordinator_tests{
                 option::none(), 
                 people, 
                 new_alias, 
+                b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
                 b"regionale".to_string(), 
                 @0xc009, 
                 teseo, 
                 object::id_address(&senato), 
-                akn_iri, 
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                &mut iota::vec_map::from_keys_values(man_k, man_v), 
                 b"in corso".to_string(), 
                 option::none(), 
                 option::none(), 

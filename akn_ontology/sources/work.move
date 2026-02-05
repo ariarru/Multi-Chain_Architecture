@@ -29,11 +29,21 @@ module akn_ontology::work{
         }
     }
 
-    public fun new_from_vecmap(work_info: &mut VecMap<String, String>, now: u64) : WorkIRI {
+    public fun new_from_vecmap(work_info: &mut VecMap<String, String>) : WorkIRI {
+        //mandatory fields
         let (_, country_name) = work_info.remove(&b"FRBRcountry".to_string());
         let (_, type_doc) = work_info.remove(&b"typeOfDoc".to_string()); 
-        let subtype : Option<String> = iota::vec_map::try_get(work_info, &b"FRBRsubtype".to_string());
-        let author: Option<String> = iota::vec_map::try_get(work_info, &b"FRBRauthor".to_string());
+        let (_, now) =work_info.remove(&b"FRBRdate".to_string());
+
+        //optional fields
+        let mut subtype = option::none<String>();
+        if(work_info.contains(&b"FRBRsubtype".to_string())) {
+             subtype = iota::vec_map::try_get(work_info, &b"FRBRsubtype".to_string());
+        };
+        let mut author = option::none<String>();
+        if(work_info.contains(&b"FRBRauthor".to_string())) {
+            author = iota::vec_map::try_get(work_info, &b"FRBRauthor".to_string());        
+        };
         //TODO: handle misdirections
         let mut number = option::none<u16>();
         let mut name = option::none<String>();
@@ -49,7 +59,7 @@ module akn_ontology::work{
             type_doc: type_doc,
             subtype: subtype,
             author: elaborate_str(author),
-            creation_date: now,
+            creation_date: utils::date_time::string_to_ms(now),
             number: number,
             name: name,
         }
@@ -123,6 +133,34 @@ module akn_ontology::work{
         return iri
     }
 
+    public(package) fun get_vecmap(work: &WorkIRI) : VecMap<String, String> {
+        let mut keys = vector[b"FRBRcountry".to_string(), 
+                                            b"typeOfDoc".to_string(), 
+                                            b"FRBRdate".to_string()];
+        let mut val : vector<String> = vector[work.country_name, 
+                                            work.type_doc, 
+                                            utils::date_time::ms_to_string(work.creation_date)];
+
+        if(work.subtype.is_some()){
+            keys.push_back(b"FRBRsubtype".to_string());
+            val.push_back(*work.subtype.borrow());
+        };
+        if(work.author.is_some()){
+            keys.push_back(b"FRBRauthor".to_string());
+            val.push_back(*work.author.borrow());
+        };
+        if(work.number.is_some()){
+            keys.push_back(b"FRBRnumber".to_string());
+            val.push_back((*work.number.borrow()).to_string());
+        };
+        if(work.name.is_some()){
+            keys.push_back(b"FRBRname".to_string());
+            val.push_back(*work.name.borrow());
+        };
+
+        iota::vec_map::from_keys_values(keys, val)
+
+    }
     //getters for test, TODO:probably to remove
     public(package) fun country_name(work: &WorkIRI): String{
         work.country_name
