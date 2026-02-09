@@ -130,7 +130,7 @@ module akn_ontology::expression{
                 expr);
         };
 
-        assert!(was_at_least_one, EWrongExpressionField);
+        //assert!(was_at_least_one, EWrongExpressionField); -> could be empty
     
     }
 
@@ -204,12 +204,12 @@ module akn_ontology::expression{
 
         if(expr.authoriality.is_some()){
             keys.push_back(b"FRBRauthor".to_string());
-            val.push_back(expr.authoriality.to_vec()[0].to_string());
+            val.push_back(*expr.authoriality.borrow());
         };
 
         if(expr.identifier_version_number.is_some()){
             keys.push_back(b"FRBRversionNumber".to_string());
-            val.push_back(expr.identifier_version_number.to_vec()[0].to_string());
+            val.push_back(expr.identifier_version_number.to_vec()[0]);
         };
 
         iota::vec_map::from_keys_values(keys, val)

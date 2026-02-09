@@ -3,11 +3,11 @@
 /// Basic implementation
 module convert::convert{
 
-   // use coordinator::legislative_document::{LegislativeDocument};
-   // use coordinator::wrapper::{Wrapper};
     use akn_ontology::item::{ItemIRI};
     use std::string::{String};
     use iota::event;
+    use iota::vec_map::{VecMap};
+
 
     //From coordinator -> manage_documents
     public struct ToFirstLayer has copy, drop{
@@ -64,7 +64,7 @@ module convert::convert{
 
     public fun signal_doc_to_coordinator(id: ID, alias: String, hash: vector<u8>, akn_iri: ItemIRI, parent: Option<address>, allowed_people: vector<address>){
        
-       let (work_info, expression_info, manifestation_info) = akn_ontology::item::get_info(&akn_iri);
+       let (work_info, expression_info, manifestation_info) = akn_ontology::item::get_vecmap_from_item(&akn_iri);
        
         //gestione dati per GraphQL
         event::emit(DocumentSendEvent{
@@ -76,7 +76,7 @@ module convert::convert{
             expression_info: expression_info,
             manifestation_info: manifestation_info,
             parent: parent,
-            allowed_people: allowed_people,
+            allowed_people: allowed_people, //giusto che vengano specificate perchè l'evento si aziona a seguito di una richiesta
             },
         });
     }

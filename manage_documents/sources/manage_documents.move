@@ -19,31 +19,21 @@ module manage_documents::manage_documents {
 
     // == Create a new Document ==
     //TODO: implement better
-    public fun create_document(document_hash: vector<u8>,
-                               allowed_people : vector<address>,
-                               alias: String,
-                               country_name : String, 
-                               type_of_doc: String, 
-                               clock: &Clock, 
-                               expression_properties: &mut VecMap<String, String>,
-                               ctx : &mut TxContext){
+    public fun create_document(ctx : &mut TxContext,
+                            clock: &Clock, 
+                            document_hash: vector<u8>,
+                            allowed_people : vector<address>,
+                            alias: String,
+                            work_properties: &mut VecMap<String, String>,
+                            expression_properties: &mut VecMap<String, String>
+                            ){
 
-        let workIRI = akn_ontology::work::new(
-            country_name, 
-            type_of_doc, 
-            clock.timestamp_ms());
-        let mut expressionIRI = akn_ontology::expression::new_from_vecmap(expression_properties);
-        if( !expression_properties.is_empty()){
-            akn_ontology::expression::set_from_dictionary(
-                expression_properties, 
-                 &mut expressionIRI);
-        };
         let doc = manage_documents::document::new(
             ctx, 
             alias, 
             document_hash, 
-            workIRI, 
-            expressionIRI);
+            akn_ontology::work::new_from_vecmap(work_properties), 
+            akn_ontology::expression::new_from_vecmap(expression_properties));
 
         //create and share bundle
         manage_documents::bundle::new_bundle(
@@ -120,11 +110,12 @@ module manage_documents::manage_documents {
     }
 
     //Send the document to the second layer
-    public fun publish(docWrapper: &mut DocumentWrapper, ctx: &mut TxContext){
+    public fun publish(ctx: &mut TxContext, docWrapper: &mut DocumentWrapper, allowed_people: vector<address>){
         //Zero Trust Policy
         let sender = tx_context::sender(ctx);
         assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
 
+        //TODO: implement
         
     }
 
@@ -154,18 +145,22 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
+            test_scenario::ctx(scenario),
+            &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
-            b"it".to_string(), 
-            b"bill".to_string(), 
-            &clock, 
+            &mut work_info,
             &mut empty_vec_map, 
-            test_scenario::ctx(scenario));
+            );
 
        
         //test to request access
@@ -211,19 +206,22 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
+            test_scenario::ctx(scenario),
+            &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
-            b"it".to_string(), 
-            b"bill".to_string(), 
-            &clock, 
+            &mut work_info,
             &mut empty_vec_map, 
-            test_scenario::ctx(scenario));
-
+            );
        
         //test to request access
         test_scenario::next_tx(
@@ -274,18 +272,22 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
+            test_scenario::ctx(scenario),
+            &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
-            b"it".to_string(), 
-            b"bill".to_string(), 
-            &clock, 
+            &mut work_info,
             &mut empty_vec_map, 
-            test_scenario::ctx(scenario));
+            );
 
         
 
@@ -337,19 +339,21 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
-        let vec_people = vector<address>[first_allowed.to_address(), admin];
+        let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
+            test_scenario::ctx(scenario),
+            &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
-            b"it".to_string(), 
-            b"bill".to_string(), 
-            &clock, 
+            &mut work_info,
             &mut empty_vec_map, 
-            test_scenario::ctx(scenario));
-
+            );
         //test to request access
         test_scenario::next_tx(
             scenario, 
@@ -373,7 +377,7 @@ module manage_documents::manage_documents {
         test_scenario::next_epoch(
             scenario, 
            first_allowed.to_address());
-        test_scenario::next_tx(scenario, admin);
+        test_scenario::next_tx(scenario, first_allowed.to_address());
         {
             //estraggo il wrapper
             let mut wrapper2 = test_scenario::take_shared<DocumentWrapper>(scenario);
@@ -421,19 +425,23 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
+            test_scenario::ctx(scenario),
+            &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
-            b"it".to_string(), 
-            b"bill".to_string(), 
-            &clock, 
+            &mut work_info,
             &mut empty_vec_map, 
-            test_scenario::ctx(scenario));
-        
+            );
+            
         //test to request access
         test_scenario::next_tx(scenario, eve);
         {

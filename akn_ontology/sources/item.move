@@ -79,7 +79,7 @@ module akn_ontology::item{
         return iri
     }
 
-    public fun get_vecmap_from_item(item: ItemIRI) : (VecMap<String, String>, VecMap<String, String>, VecMap<String, String>){
+    public fun get_vecmap_from_item(item: &ItemIRI) : (VecMap<String, String>, VecMap<String, String>, VecMap<String, String>){
         let work : VecMap<String, String> = item.work.get_vecmap();
         let expr : VecMap<String, String> = item.expression.get_vecmap();
         let man : VecMap<String, String> = item.manifestation.get_vecmap();

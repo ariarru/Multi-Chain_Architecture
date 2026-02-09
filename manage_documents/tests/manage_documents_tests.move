@@ -10,6 +10,7 @@ module manage_documents::manage_documents_tests {
     use intelligible_identity::intelligible_identity;
     use std::string::{String};
     use manage_documents::bundle::{DocumentWrapper};
+    use iota::clock;
 
 
     const ENotImplemented: u64 = 0;
@@ -55,16 +56,20 @@ module manage_documents::manage_documents_tests {
             let people : vector<address> = vector[admin.to_address(), first_role.to_address()];
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
+
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
+                test_scenario::ctx(scenario),
+                &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
-                &clock, 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                );
         };
 
         //attemp document access as first_role
@@ -102,15 +107,18 @@ module manage_documents::manage_documents_tests {
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
+                test_scenario::ctx(scenario),
+                &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
-                &clock, 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                );
         };
 
         //attemp document access as second_role
@@ -146,15 +154,18 @@ module manage_documents::manage_documents_tests {
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string(), b"FRBRnumber".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string(), b"1111".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
+                test_scenario::ctx(scenario),
+                &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
-                &clock, 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                );
         };
 
         //save new version as admin
@@ -168,8 +179,8 @@ module manage_documents::manage_documents_tests {
             let hash_doc = std::hash::sha2_256(documento);
             //let's test the expressions map
             let mut vec_map = iota::vec_map::empty<String, String>();
-            vec_map.insert(b"authoriality".to_string(), b"testing publisher".to_string());
-            vec_map.insert(b"language".to_string(), b"lat".to_string());
+            vec_map.insert(b"FRBRauthor".to_string(), b"testing publisher".to_string());
+            vec_map.insert(b"FRBRlanguage".to_string(), b"lat".to_string());
             manage_documents::manage_documents::save_new_version(
                 &mut old_wrapper, 
                 people, 
@@ -199,7 +210,7 @@ module manage_documents::manage_documents_tests {
             assert!(visDoc.visible_alias() == b"S.1112".to_string(), EWrongImplementation);
             assert!(new_wrapper.get_doc().hash() == hash_doc, EWrongImplementation);
             //print(&new_wrapper.get_doc().aknIRI());
-            let mut iri_str = b"/akn/it/bill/0/lat/testingpublisher.".to_string();
+            let mut iri_str = b"/akn/it/bill/0/lat@testingpublisher.".to_string();
             iri_str.append(std::string::utf8(b"dba72804cc9504a82bbaa13ed4a83a0e2c6219d7e45125cf57fd10cbab957a97"));
             assert!(new_wrapper.get_doc().aknIRI() == iri_str, EWrongImplementation);
             
