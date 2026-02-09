@@ -8,6 +8,7 @@ authors = ["ariarru"]      # e.g., ["Joe Smith (joesmith@noemail.com)", "John Sn
 Iota = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/iota-framework/packages/iota-framework", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8" }
 intelligible_identity = { local = "../intelligible_identity"}
 akn_ontology = { local = "../akn_ontology"}
+convert = { local = "../convert"}
 
 # For remote import, use the `{ git = "...", subdir = "...", rev = "..." }`.
 # Revision can be a branch, a tag, and a commit hash.

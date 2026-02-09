@@ -54,29 +54,31 @@ module convert::convert{
         work_info: VecMap<String, String>,
         expression_info: VecMap<String, String>,
         manifestation_info: VecMap<String, String>,
-        parent: Option<address>,
-        allowed_people: vector<address>, //TODO: capisci come gestire
+        allowed_people: vector<address>,
+        keynoter: address
     }
     public struct DocumentSendEvent has copy, drop {
         iter_id: ID,
         data: ToSecondLayer,
     }
 
-    public fun signal_doc_to_coordinator(id: ID, alias: String, hash: vector<u8>, akn_iri: ItemIRI, parent: Option<address>, allowed_people: vector<address>){
+    public fun signal_doc_to_coordinator(iter: address, //info relative all'iter -> da recuperare dentro coordinator
+                                        alias: String, hash: vector<u8>, akn_iri: ItemIRI, 
+                                         allowed_people: vector<address>, keynoter_addr: address){
        
        let (work_info, expression_info, manifestation_info) = akn_ontology::item::get_vecmap_from_item(&akn_iri);
        
         //gestione dati per GraphQL
         event::emit(DocumentSendEvent{
-            iter_id: id,
+            iter_id: object::id_from_address(iter),
             data: ToSecondLayer {
             alias: alias,
             hash: hash,
             work_info: work_info,
             expression_info: expression_info,
             manifestation_info: manifestation_info,
-            parent: parent,
             allowed_people: allowed_people, //giusto che vengano specificate perchè l'evento si aziona a seguito di una richiesta
+            keynoter: keynoter_addr
             },
         });
     }

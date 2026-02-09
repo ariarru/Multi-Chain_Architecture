@@ -13,6 +13,8 @@ module manage_documents::manage_documents {
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
     use iota::vec_map::{VecMap};
+    use convert::convert;
+
 
     const EAccessNotAllowed: u64 = 401;
     const EWrongDocImplementation : u64 = 405;
@@ -121,7 +123,7 @@ module manage_documents::manage_documents {
     }
 
     //Using vecmap for more efficiency
-        public fun save_new_version_with_vecmap(parent_doc: &mut DocumentWrapper,  
+    public fun save_new_version_with_vecmap(parent_doc: &mut DocumentWrapper,  
                                 people: vector<address>, //Bundle info
                                 document_hash: vector<u8>, new_alias: Option<String>, //Document info
                                 work_properties: &mut VecMap<String, String>, //Work info
@@ -161,13 +163,20 @@ module manage_documents::manage_documents {
     }
 
     //Send the document to the second layer
-    public fun publish(ctx: &mut TxContext, docWrapper: &mut DocumentWrapper, allowed_people: vector<address>){
+    public fun publish(ctx: &mut TxContext, docWrapper: &mut DocumentWrapper, 
+                        allowed_people: vector<address>, 
+                        iter: address, keynoter: address){ //necessarie per l'iter
         //Zero Trust Policy
         let sender = tx_context::sender(ctx);
-        assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);
+        assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);        
 
-        //TODO: implement
         
+        convert::signal_doc_to_coordinator(iter,
+                                        docWrapper.get_doc().alias(),
+                                        docWrapper.get_doc().hash(),
+                                        docWrapper.get_doc().itemIRI(),
+                                        allowed_people,
+                                        keynoter);
     }
 
     // === Tests ===
