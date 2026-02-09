@@ -222,11 +222,18 @@ module akn_ontology::work{
     public fun check_with_alias(alias: &String, work: &WorkIRI): bool{
         //TODO: handle when there is name and not number
         if(option::is_some(&work.number)){
-            let split = utils::myutils::split(*alias, 46); //46 is decimal ascii for .
+            //I need to remove the first letter from the alias
+            //46 is decimal ascii for .
+            let split = utils::myutils::split(*alias, 46); 
             let alias_num = std::u64::try_as_u16(utils::myutils::string_to_u64(&split[1]).extract());
 
             if(option::borrow(&alias_num) == option::borrow(&work.number)) return true else return false
+        } else if(option::is_some(&work.name)){
+            //means it has the -B value
+            let split = utils::myutils::split(*alias, 45);
+            if(utils::myutils::equals(&split[1], work.name.borrow())) return true else return false
         };
-        return false
+        //if empty return true
+        return true
     }
 }

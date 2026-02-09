@@ -5,6 +5,8 @@ module manage_documents::document{
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
 
+    const EAliasNotCompliant :u64 = 4145;
+
     // =========== Structs =============
     public struct Document has key,store{
         id:UID,
@@ -24,6 +26,9 @@ module manage_documents::document{
     public(package) fun new(ctx: &mut TxContext, 
                                 identificativo: String, document_hash: vector<u8>,
                                 akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
+        //assert compliance work and alias
+        assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
+        
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
@@ -44,6 +49,9 @@ module manage_documents::document{
     public(package) fun new_version(ctx: &mut TxContext, 
                                 identificativo: String, document_hash: vector<u8>,
                                 akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
+        //assert compliance work and alias
+        assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
+        
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document

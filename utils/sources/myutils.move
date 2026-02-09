@@ -244,5 +244,22 @@ module utils::myutils{
         final_str
     }
 
+    //check if string contains specific char
+    public fun contains(str: &String, decimal_ascii_char : u8) : bool {
+        //prendi tutti i bytes
+        let bytes: &vector<u8> = str.as_bytes();
+        let mut i = 0;
+        let max = bytes.length();
+        //cicla per tutti i bytes
+        while(i < max) {
+            //se sono un white space allora aggiugi a results, token con split
+            if(bytes[i] == decimal_ascii_char){
+                return true
+            };
+            i =  i + 1;
+        };
+        return false
+    }
+
 }
 

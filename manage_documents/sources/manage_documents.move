@@ -18,7 +18,6 @@ module manage_documents::manage_documents {
     const EWrongDocImplementation : u64 = 405;
 
     // == Create a new Document ==
-    //TODO: implement better
     public fun create_document(ctx : &mut TxContext,
                             clock: &Clock, 
                             document_hash: vector<u8>,
@@ -81,12 +80,64 @@ module manage_documents::manage_documents {
         let old_doc = parent_doc.get_doc();
 
         //build components for new akn item
-        let workIRI = akn_ontology::work::new(
+        let mut workIRI = akn_ontology::work::new(
             country_name, 
             type_of_doc, 
             clock.timestamp_ms());
         
         
+        let expressionIRI = akn_ontology::expression::new_from_vecmap(expression_properties);
+
+        //check for Optional new alias
+        let mut identifier = old_doc.alias();
+        if(new_alias.is_some()) identifier = *new_alias.borrow();
+
+        //need to update the work then
+        if(utils::myutils::contains(&identifier, 35)) {
+            //means it has -
+            akn_ontology::work::set_distinctive_name(identifier, &mut workIRI);
+        }else {
+            //means it has a simple number
+            let num = utils::myutils::split(identifier, 46); 
+            let alias_num = std::u64::try_as_u16(utils::myutils::string_to_u64(&num[1]).extract());
+
+            akn_ontology::work::set_distinctive_number(*alias_num.borrow(), &mut workIRI)
+        };
+
+        let new_doc = manage_documents::document::new_version(
+            ctx,
+            identifier,
+            document_hash,
+            workIRI,
+            expressionIRI
+        );    
+        //se tutto ok allora creo nuovo wrapper
+        manage_documents::bundle::new_bundle(
+        ctx,
+        new_doc, 
+        people,
+        option::some(manage_documents::bundle::get_ref(parent_doc)));
+ 
+    }
+
+    //Using vecmap for more efficiency
+        public fun save_new_version_with_vecmap(parent_doc: &mut DocumentWrapper,  
+                                people: vector<address>, //Bundle info
+                                document_hash: vector<u8>, new_alias: Option<String>, //Document info
+                                work_properties: &mut VecMap<String, String>, //Work info
+                                clock: &Clock, 
+                                expression_properties: &mut VecMap<String, String>, //Expression info
+                                ctx: &mut TxContext,){ 
+        
+        //prendo colui che vuole invocare il metodo
+        let sender = tx_context::sender(ctx);
+        //Zero Trust Policy
+        assert!(manage_documents::bundle::is_allowed(parent_doc, &sender), EAccessNotAllowed);
+        //get ref old version
+        let old_doc = parent_doc.get_doc();
+
+        //build components for new akn item
+        let workIRI = akn_ontology::work::new_from_vecmap(work_properties);
         let expressionIRI = akn_ontology::expression::new_from_vecmap(expression_properties);
 
         //check for Optional new alias
@@ -145,8 +196,14 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
-        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), 
+                                                    b"typeOfDoc".to_string(), 
+                                                    b"FRBRdate".to_string(), 
+                                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                                    b"bill".to_string(), 
+                                                    b"2025-07-11".to_string(),
+                                                    b"123".to_string()];
         
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
@@ -206,8 +263,14 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
-        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), 
+                                                    b"typeOfDoc".to_string(), 
+                                                    b"FRBRdate".to_string(),
+                                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                                    b"bill".to_string(), 
+                                                    b"2025-07-11".to_string(),
+                                                    b"123".to_string()];
         
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
@@ -272,8 +335,14 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
-        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), 
+                                                    b"typeOfDoc".to_string(), 
+                                                    b"FRBRdate".to_string(),
+                                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                                    b"bill".to_string(), 
+                                                    b"2025-07-11".to_string(),
+                                                    b"123".to_string()];
         
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
@@ -339,8 +408,14 @@ module manage_documents::manage_documents {
             );
         //create empty vecmap
         let mut empty_vec_map = iota::vec_map::empty<String, String>();
-        let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
-        let work_v = vector<String>[b"it".to_string(), b"bill".to_string(), b"2025-07-11".to_string()];
+        let work_k= vector<String>[b"FRBRcountry".to_string(), 
+                                                    b"typeOfDoc".to_string(), 
+                                                    b"FRBRdate".to_string(),
+                                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                                    b"bill".to_string(), 
+                                                    b"2025-07-11".to_string(),
+                                                    b"123".to_string()];
         let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
         //create allowed people vector
         let vec_people = vector<address>[first_allowed.to_address()];

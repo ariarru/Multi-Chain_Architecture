@@ -104,6 +104,29 @@ module utils::utils_tests{
         let d = b"2001-04-12".to_string();
         assert!(utils::date_time::string_to_ms(d)==987033600000);
     }
+
+    #[test]
+    fun test_str_contains(){
+        let s = b"Hello World".to_string();
+        //check for the e
+        assert!(utils::myutils::contains(&s, 101));
+        //check for the W
+        assert!(utils::myutils::contains(&s, 87));
+        //check for f
+        assert!(!utils::myutils::contains(&s, 102));
+
+
+        let t = b"#testing-password".to_string();
+        //checking for #
+        assert!(utils::myutils::contains(&t, 35));
+        //cheching for -
+        assert!(utils::myutils::contains(&t, 45));
+        //check for !
+        assert!(!utils::myutils::contains(&t, 33));
+
+
+
+    }
 }
 
 

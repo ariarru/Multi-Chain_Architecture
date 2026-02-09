@@ -210,7 +210,7 @@ module manage_documents::manage_documents_tests {
             assert!(visDoc.visible_alias() == b"S.1112".to_string(), EWrongImplementation);
             assert!(new_wrapper.get_doc().hash() == hash_doc, EWrongImplementation);
             //print(&new_wrapper.get_doc().aknIRI());
-            let mut iri_str = b"/akn/it/bill/0/lat@testingpublisher.".to_string();
+            let mut iri_str = b"/akn/it/bill/0/1112/lat@testingpublisher.".to_string();
             iri_str.append(std::string::utf8(b"dba72804cc9504a82bbaa13ed4a83a0e2c6219d7e45125cf57fd10cbab957a97"));
             assert!(new_wrapper.get_doc().aknIRI() == iri_str, EWrongImplementation);
             
