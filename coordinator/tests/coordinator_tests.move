@@ -32,9 +32,6 @@ module coordinator::coordinator_tests{
         let expr_k = vector<String>[b"FRBRlanguage".to_string()];
         let expr_v = vector<String>[b"ita".to_string()];
 
-        let man_k = vector<String>[ b"FRBRformat".to_string()];
-        let man_v = vector<String>[ b"akn".to_string()];
-
         //altre variabili
         let teseo = b"REATI INFORMATICI, BASI DI DATI, TUTELA DELLA RISERVATEZZA".to_string();  
         
@@ -68,7 +65,6 @@ module coordinator::coordinator_tests{
                 object::id_address(&senato), 
                 &mut work_info, 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -106,8 +102,6 @@ module coordinator::coordinator_tests{
         let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
         let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
 
-        let man_k = vector<String>[ b"FRBRformat".to_string()];
-        let man_v = vector<String>[ b"akn".to_string()];
         //check corrispondenza work e alias -> dove e quando farlo?
         //assert!(akn_ontology::work::check_with_alias(&alias, &work));
         
@@ -145,7 +139,6 @@ module coordinator::coordinator_tests{
                 object::id_address(&senato), 
             &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                     &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                    &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -205,9 +198,6 @@ module coordinator::coordinator_tests{
 
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_current_version".to_string()];
             let expr_v = vector<String>[b"it".to_string(), b"2025-11-05".to_string(), b"main".to_string(), b"#camera".to_string(), b"false".to_string()];
-
-            let man_k = vector<String>[  b"FRBRformat".to_string()];
-            let man_v = vector<String>[b"akn".to_string()];
             
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
@@ -225,7 +215,6 @@ module coordinator::coordinator_tests{
                 object::id_address(&camera), 
                 &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                &mut iota::vec_map::from_keys_values(man_k, man_v),
                 b"in corso".to_string(), 
                 option::none(), 
                 option::none(), 
@@ -290,9 +279,6 @@ module coordinator::coordinator_tests{
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
             let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
 
-            let man_k = vector<String>[ b"FRBRformat".to_string()];
-            let man_v = vector<String>[ b"akn".to_string()];
-
                     //check corrispondenza work e alias -> dove e quando farlo?
             //assert!(akn_ontology::work::check_with_alias(&alias, &work));
             
@@ -311,7 +297,6 @@ module coordinator::coordinator_tests{
                 object::id_address(&senato), 
                 &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                &mut iota::vec_map::from_keys_values(man_k, man_v), 
                 b"in corso".to_string(), 
                 option::none(),
                 option::none(), 
@@ -356,10 +341,7 @@ module coordinator::coordinator_tests{
             let work_v = vector<String>[b"ita".to_string(), b"2025-11-06".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1279-B".to_string()];
 
             let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
-            let expr_v = vector<String>[b"it".to_string(), b"2025-11-06".to_string(), b"#senato".to_string(), b"true".to_string()];
-
-            let man_k = vector<String>[ b"FRBRformat".to_string()];
-            let man_v = vector<String>[ b"akn".to_string()];       
+            let expr_v = vector<String>[b"it".to_string(), b"2025-11-06".to_string(), b"#senato".to_string(), b"true".to_string()];     
 
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
@@ -377,7 +359,6 @@ module coordinator::coordinator_tests{
                 object::id_address(&senato), 
                 &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
-                &mut iota::vec_map::from_keys_values(man_k, man_v), 
                 b"in corso".to_string(), 
                 option::none(), 
                 option::none(), 

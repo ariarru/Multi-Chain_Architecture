@@ -75,11 +75,12 @@ module manage_documents::bundle{
        object::id_to_address(dw_uid)
     }
 
+/*
     fun check_identity(id: &Identity) : address {
         let id_id =object::borrow_id(id);
         object::id_to_address(id_id)
     }
-
+*/
     // == Functions ==
     //check if person is within the allowed people list
     public fun is_allowed(bundle: &mut DocumentWrapper, person: &address): bool{

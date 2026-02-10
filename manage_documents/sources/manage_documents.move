@@ -15,7 +15,6 @@ module manage_documents::manage_documents {
     use iota::vec_map::{VecMap};
     use convert::convert;
 
-
     const EAccessNotAllowed: u64 = 401;
     const EWrongDocImplementation : u64 = 405;
 

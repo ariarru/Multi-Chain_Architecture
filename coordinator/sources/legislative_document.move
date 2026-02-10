@@ -21,6 +21,8 @@ module coordinator::legislative_document{
 //in caso di accorpamento più documenti hanno tutti lo stesso figlio
     use std::string::{String};
     use akn_ontology::item::{ItemIRI};
+    use akn_ontology::work::{WorkIRI};
+    use akn_ontology::expression::{ExpressionIRI};
 
     public struct LegislativeDocument has key, store{
         id: UID,
@@ -38,7 +40,7 @@ module coordinator::legislative_document{
     //===Constructors====
     public fun new(ctx: &mut TxContext, alias: String, time: u64, hash:vector<u8>,
                 initiative: String, keynoter: address, classification: String, 
-                   institution: address, akn_IRI: ItemIRI, status: Status 
+                   institution: address, workIRI: WorkIRI, expressionIRI: ExpressionIRI, status: Status 
                    ) : LegislativeDocument{
         let id = object::new(ctx);
 /*TODO 
@@ -50,6 +52,12 @@ module coordinator::legislative_document{
                         
                 }
 */
+
+        //define manifestation as representation on chain
+        let akn_IRI = akn_ontology::item::new(workIRI, 
+                                            expressionIRI,
+                       akn_ontology::manifestation::new(id.to_address().to_string()));
+                
         let doc = LegislativeDocument{
             id: id,
             alias: alias,
@@ -88,6 +96,10 @@ module coordinator::legislative_document{
     fun get_address(doc: &LegislativeDocument) : address{
          let doc_id =object::borrow_id(doc);
         object::id_to_address(doc_id)
+    }
+
+    public(package) fun akn_IRI(l: &LegislativeDocument) : ItemIRI {
+        l.akn_IRI
     }
 
    //===Functions====

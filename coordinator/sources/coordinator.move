@@ -7,7 +7,7 @@ module coordinator::coordinator{
     use coordinator::dossier::{Dossier}; //perchè in questo caso lo considero pubblico
     use coordinator::iter::{Iter};
     use convert::convert;
-    use iota::vec_map::VecMap;
+    use iota::vec_map::{VecMap};
 
     //TODO: fix institution: when is it declared as address, where do I get that from?
     //create a new document, its representation and a new iter to track it
@@ -16,7 +16,7 @@ module coordinator::coordinator{
                     alias: String, document_hash: vector<u8>,
                     iniziativa: String, keynoter: address, classification: String, 
                     institution: address, 
-                    work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>, man_info: &mut VecMap<String, String>,
+                    work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>,
                     status: String, opt_dossier: Option<Dossier>, 
                     info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){ 
         
@@ -25,11 +25,10 @@ module coordinator::coordinator{
                                                                                 opt_dossier,
                                                                                 info_stralcio, 
                                                                                 info_accorpamento);
-        //create ItemIRI
-        let akn_IRI = akn_ontology::item::new_from_vecmaps(work_info, 
-                                                                    expr_info, 
-                                                                    man_info);
-        
+        //compoents for akn iri
+        let work = akn_ontology::work::new_from_vecmap(work_info);
+        let expression = akn_ontology::expression::new_from_vecmap(expr_info);
+
         
         //first build Legislative Doc
         let legislative_doc = coordinator::legislative_document::new(
@@ -41,13 +40,17 @@ module coordinator::coordinator{
             keynoter,
             classification,
             institution,
-            akn_IRI,
+            work,
+            expression,
             status_enum);
 
         //then DocsInfo
         let info = coordinator::legislative_document::new_docs_info_from_legislative_document(&legislative_doc);
         //then iter
         let iter_addr : address = coordinator::iter::new(ctx, info);
+
+        //get the IRI
+        let akn_IRI = legislative_doc.akn_IRI();
 
         //then wrapper
         coordinator::wrapper::new(
@@ -59,7 +62,10 @@ module coordinator::coordinator{
             iter_addr
         );
 
-        convert::new_event_on_coordinator(object::id_from_address(iter_addr), alias, akn_IRI, opt_parent);
+        convert::new_event_on_coordinator(object::id_from_address(iter_addr), 
+                                        alias, 
+                                        akn_IRI, 
+                                        opt_parent);
 
     }
 
@@ -70,7 +76,7 @@ module coordinator::coordinator{
                     allowed_people: vector<address>, alias: String, new_doc_hash: vector<u8>,
                     iniziativa: String, 
                     keynoter: address, classification: String, institution: address, 
-                    work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>, man_info: &mut VecMap<String, String>,
+                    work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>,
                     status: String, opt_dossier: Option<Dossier>, 
                     info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){
         
@@ -84,10 +90,9 @@ module coordinator::coordinator{
                                                                                 opt_dossier,
                                                                                 info_stralcio, 
                                                                                 info_accorpamento);
-        //create ItemIRI
-        let akn_IRI = akn_ontology::item::new_from_vecmaps(work_info, 
-                                                                    expr_info, 
-                                                                    man_info);
+        //compoents for akn iri
+        let work = akn_ontology::work::new_from_vecmap(work_info);
+        let expression = akn_ontology::expression::new_from_vecmap(expr_info);
 
         //first build Legislative Doc
         let legislative_doc = coordinator::legislative_document::new(
@@ -99,7 +104,8 @@ module coordinator::coordinator{
             keynoter,
             classification,
             institution,
-            akn_IRI,
+            work,
+            expression,
             status_enum);
 
         //then DocsInfo

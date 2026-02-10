@@ -12,7 +12,7 @@ akn_ontology = { local = "../akn_ontology"}
 convert = {local = "../convert"}
 
 #technically i need the next one only for tests
-manage_documents = {local = "../manage_documents"}
+#manage_documents = {local = "../manage_documents"}
 
 # For remote import, use the `{ git = "...", subdir = "...", rev = "..." }`.
 # Revision can be a branch, a tag, and a commit hash.
