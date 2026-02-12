@@ -21,7 +21,7 @@ id = "MoveStdlib"
 source = { git = "https://github.com/iotaledger/iota.git", rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8", subdir = "crates/iota-framework/packages/move-stdlib" }
 
 [move.toolchain-version]
-compiler-version = "1.2.2-rc"
+compiler-version = "1.16.2-rc"
 edition = "2024.beta"
 flavor = "iota"
 
@@ -29,6 +29,6 @@ flavor = "iota"
 
 [env.testnet]
 chain-id = "2304aa97"
-original-published-id = "0x7e6d2a19dc9911e45783c105d6235bc70352833772279ddd8c0d5d8dd3eccfd0"
-latest-published-id = "0x7e6d2a19dc9911e45783c105d6235bc70352833772279ddd8c0d5d8dd3eccfd0"
+original-published-id = "0xf0b63353e8610dfaa8cc41f2522580752b6f333dd67e4d49db6758563392c72d"
+latest-published-id = "0xf0b63353e8610dfaa8cc41f2522580752b6f333dd67e4d49db6758563392c72d"
 published-version = "1"

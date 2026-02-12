@@ -83,6 +83,7 @@ module akn_ontology::expression{
         expression.identifier_version_number = option::some(val);
     }
 
+    #[allow(unused_assignment)]
     public fun set_from_dictionary(expression_properties: &mut VecMap<String, String>, expr: &mut ExpressionIRI) {
         let mut was_at_least_one = false;
         if(expression_properties.contains(&b"FRBRlanguage".to_string())){
