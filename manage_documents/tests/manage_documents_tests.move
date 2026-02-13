@@ -10,6 +10,7 @@ module manage_documents::manage_documents_tests {
     use intelligible_identity::intelligible_identity;
     use std::string::{String};
     use manage_documents::bundle::{DocumentWrapper};
+    use iota::clock;
 
 
     const ENotImplemented: u64 = 0;
@@ -55,17 +56,20 @@ module manage_documents::manage_documents_tests {
             let people : vector<address> = vector[admin.to_address(), first_role.to_address()];
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
+
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                hash_doc, 
-                &people,
-                b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
                 &clock, 
-                true, 
+                hash_doc, 
+                people,
+                b"S.1111".to_string(), 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                test_scenario::ctx(scenario)
+                );
         };
 
         //attemp document access as first_role
@@ -103,16 +107,18 @@ module manage_documents::manage_documents_tests {
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                hash_doc, 
-                &people,
-                b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
                 &clock, 
-                true, 
+                hash_doc, 
+                people,
+                b"S.1111".to_string(), 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                test_scenario::ctx(scenario)
+                );
         };
 
         //attemp document access as second_role
@@ -148,16 +154,18 @@ module manage_documents::manage_documents_tests {
             let documento  = b"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
             let hash_doc = std::hash::sha2_256(documento);
             let mut empty_vec_map = iota::vec_map::empty<String, String>();
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"typeOfDoc".to_string(), b"FRBRdate".to_string(), b"FRBRnumber".to_string()];
+            let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string(), b"1111".to_string()];
+            let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                hash_doc, 
-                &people,
-                b"S.1111".to_string(), 
-                b"it".to_string(), 
-                b"draft".to_string(), 
                 &clock, 
-                true, 
+                hash_doc, 
+                people,
+                b"S.1111".to_string(), 
+                &mut work_info,
                 &mut empty_vec_map,
-                test_scenario::ctx(scenario));
+                test_scenario::ctx(scenario)
+                );
         };
 
         //save new version as admin
@@ -171,17 +179,16 @@ module manage_documents::manage_documents_tests {
             let hash_doc = std::hash::sha2_256(documento);
             //let's test the expressions map
             let mut vec_map = iota::vec_map::empty<String, String>();
-            vec_map.insert(b"authoriality".to_string(), b"testing publisher".to_string());
-            vec_map.insert(b"language".to_string(), b"lat".to_string());
+            vec_map.insert(b"FRBRauthor".to_string(), b"testing publisher".to_string());
+            vec_map.insert(b"FRBRlanguage".to_string(), b"lat".to_string());
             manage_documents::manage_documents::save_new_version(
                 &mut old_wrapper, 
-                &people, 
+                people, 
                 hash_doc, 
                 std::option::some(b"S.1112".to_string()), 
                 b"it".to_string(), 
                 b"bill".to_string(), 
                 &clock, 
-                std::option::some(true), 
                 &mut vec_map,
                 test_scenario::ctx(scenario));
             
@@ -203,7 +210,7 @@ module manage_documents::manage_documents_tests {
             assert!(visDoc.visible_alias() == b"S.1112".to_string(), EWrongImplementation);
             assert!(new_wrapper.get_doc().hash() == hash_doc, EWrongImplementation);
             //print(&new_wrapper.get_doc().aknIRI());
-            let mut iri_str = b"/akn/it/bill/0/lat/testingpublisher.".to_string();
+            let mut iri_str = b"/akn/it/bill/0/1112/lat@testingpublisher.".to_string();
             iri_str.append(std::string::utf8(b"dba72804cc9504a82bbaa13ed4a83a0e2c6219d7e45125cf57fd10cbab957a97"));
             assert!(new_wrapper.get_doc().aknIRI() == iri_str, EWrongImplementation);
             
@@ -218,6 +225,132 @@ module manage_documents::manage_documents_tests {
         //delete everything
         clock.destroy_for_testing();
         test_scenario::end(scenario_val);
+    }
+
+     #[test]
+    fun test_publish_success() {
+
+        let admin = @0xA151;
+        let iter_addr = @0x1234;
+        let keynoter_addr = @0x5678;
+
+        let mut scenario_val = test_scenario::begin(admin);
+        let scenario = &mut scenario_val;
+
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+
+        let first_allowed = intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+        );
+
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k = vector<String>[b"FRBRcountry".to_string(), 
+                                    b"typeOfDoc".to_string(), 
+                                    b"FRBRdate".to_string(), 
+                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                    b"bill".to_string(), 
+                                    b"2025-07-11".to_string(),
+                                    b"123".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
+        let vec_people = vector<address>[first_allowed.to_address()];
+
+        manage_documents::manage_documents::create_document(
+            &clock, 
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            vec_people, 
+            b"C.123".to_string(), 
+            &mut work_info,
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
+        );
+
+        test_scenario::next_tx(scenario, first_allowed.to_address());
+        {
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            
+            let publish_allowed_people = vector<address>[admin, first_allowed.to_address()];
+            
+            manage_documents::manage_documents::publish(
+                &mut wrapper,
+                publish_allowed_people,
+                iter_addr,
+                keynoter_addr,
+                test_scenario::ctx(scenario)
+            );
+
+            test_scenario::return_shared(wrapper);
+        };
+
+        test_scenario::end(scenario_val);
+        clock.destroy_for_testing();
+    }
+
+    #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
+    fun test_publish_unauthorized() {
+        let admin = @0xA151;
+        let eve = @0xE6E;
+        let iter_addr = @0x1234;
+        let keynoter_addr = @0x5678;
+
+        let mut scenario_val = test_scenario::begin(admin);
+        let scenario = &mut scenario_val;
+
+        let clock = iota::clock::create_for_testing(
+            test_scenario::ctx(scenario));
+
+        let first_allowed = intelligible_identity::new(
+            b"did:iota:0x74657374".to_string(),
+            &clock,
+            test_scenario::ctx(scenario), 
+        );
+
+        let mut empty_vec_map = iota::vec_map::empty<String, String>();
+        let work_k = vector<String>[b"FRBRcountry".to_string(), 
+                                    b"typeOfDoc".to_string(), 
+                                    b"FRBRdate".to_string(), 
+                                    b"FRBRnumber".to_string()];
+        let work_v = vector<String>[b"it".to_string(), 
+                                    b"bill".to_string(), 
+                                    b"2025-07-11".to_string(),
+                                    b"123".to_string()];
+        
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
+        let vec_people = vector<address>[first_allowed.to_address()];
+
+        manage_documents::manage_documents::create_document(
+            &clock, 
+            b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
+            vec_people, 
+            b"C.123".to_string(), 
+            &mut work_info,
+            &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
+        );
+
+        test_scenario::next_tx(scenario, eve);
+        {
+            let mut wrapper = test_scenario::take_shared<DocumentWrapper>(scenario);
+            
+            let publish_allowed_people = vector<address>[admin, first_allowed.to_address()];
+            
+            manage_documents::manage_documents::publish(
+                &mut wrapper,
+                publish_allowed_people,
+                iter_addr,
+                keynoter_addr,
+                test_scenario::ctx(scenario)
+            );
+
+            test_scenario::return_shared(wrapper);
+        };
+
+        test_scenario::end(scenario_val);
+        clock.destroy_for_testing();
     }
 
     

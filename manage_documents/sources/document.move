@@ -5,27 +5,29 @@ module manage_documents::document{
     use akn_ontology::work::{WorkIRI};
     use akn_ontology::expression::{ExpressionIRI};
 
+    const EAliasNotCompliant :u64 = 4145;
+
     // =========== Structs =============
     public struct Document has key,store{
         id:UID,
         alias: String, //deve essere S.xxx o C.xxx
         hash: vector<u8>,
         akn_id: ItemIRI,
-        parent: Option<vector<u8>>,
     }
 
-    //Ciò del documento che può essere restituito               a chi lo vuol vedere
+    //Ciò del documento che può essere restituito a chi lo vuol vedere
     public struct VisibleDoc has copy, drop{
         alias: String,                                          //identificativo del DDL
-        parent: vector<u8>,                                     //riferimento al genitore
+        parent: address,                                     //riferimento al genitore
         akn_id: String,                                         //url riferimento
     }
 
     // === Constructors ===
-    public(package) fun new(ctx: &mut TxContext, 
-                                identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI, 
-                                p: Option<vector<u8>>) : Document {  
+    public(package) fun new(identificativo: String, document_hash: vector<u8>,
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI, ctx: &mut TxContext) : Document {  
+        //assert compliance work and alias
+        assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
+        
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
@@ -41,13 +43,14 @@ module manage_documents::document{
             alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
-            parent: p,
         }
     }
-    public(package) fun new_version(ctx: &mut TxContext, 
+    public(package) fun new_version(
                                 identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI, 
-                                old: &Document) : Document {  
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI, ctx: &mut TxContext) : Document {  
+        //assert compliance work and alias
+        assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
+        
         //get new id                                
         let item_id = object::new(ctx);
         //put the new id as the format of the document
@@ -59,7 +62,6 @@ module manage_documents::document{
             alias: identificativo, //forma "S.xxx" o "C.xxx"
             hash: document_hash,
             akn_id: akn,
-            parent: option::some(old.hash),
         }
     }
 
@@ -72,14 +74,13 @@ module manage_documents::document{
                 b"it".to_string(), 
                 b"draft".to_string(), 
                 0000000000), 
-            akn_ontology::expression::new(true), 
+            akn_ontology::expression::new(b"ita".to_string(),false, false), 
             manifestation);
         Document {
             id: item_id,
             alias: b"C.xxx".to_string(),
             hash: vector::empty(),
             akn_id: akn,
-            parent: option::none<vector<u8>>(), //empty address
         }
     }
 
@@ -91,11 +92,11 @@ module manage_documents::document{
         doc.alias
     }
 
-    public fun to_visible(doc: &Document): VisibleDoc{
+    public fun to_visible(doc: &Document, dw_parent: address): VisibleDoc{
         return VisibleDoc {
             //address : doc.id.to_address(),
             alias : doc.alias,
-            parent: doc.parent.get_with_default(vector[]),
+            parent: dw_parent,
             akn_id: akn_ontology::item::get_IRI(&doc.akn_id),
         }
     }
@@ -104,18 +105,11 @@ module manage_documents::document{
         doc.hash
     }
 
-    public fun parent(doc: &Document): vector<u8>{
-        let has_parent = std::option::is_some<vector<u8>>(&doc.parent);
-
-        if (has_parent) {
-            *doc.parent.borrow()
-        } else {
-            vector<u8>[]
-        }
-    }
-
     public fun aknIRI(doc: &Document): String {
         akn_ontology::item::get_IRI(&doc.akn_id)
     }
 
+    public fun itemIRI(doc: &Document) : ItemIRI {
+        doc.akn_id
+    }
 }

@@ -12,45 +12,60 @@ module akn_ontology::expression{
     //TODO: all the check referred to metadata are to be done off-chain
 
     public struct ExpressionIRI has copy, store, drop{
-        human_lang_code: Option<String>,
+        human_lang_code: String,
         char: String,
-        identifiers_list : vector<String>,                  //se qui c'è il tempo devo modificare un sacco di cose
-        content_spec_date: Option<u64>,                     //forse da cambiare in String
+        content_spec_date: Option<u64>,     
         authoriality: Option<String>,
-        is_current_version : bool
+        is_current_version : bool,
+        is_original : bool,
+        identifier_version_number: Option<String>, 
     }
 
     // == Contrutor ==
     //basic expression iri
-    public fun new(current_version : bool): ExpressionIRI{
+    public fun new(lang: String, current_version : bool, is_original:bool): ExpressionIRI{
         ExpressionIRI {
-            human_lang_code : option::none<String>(),
+            human_lang_code : lang,
             char: b"@".to_string(),
-            identifiers_list : vector<String>[],
             content_spec_date : option::none<u64>(),
             authoriality: option::none<String>(),
-            is_current_version: current_version
+            is_current_version: current_version,
+            identifier_version_number: option::none(),
+            is_original: is_original,
         }
     }
 
-    public fun new_virtual(): ExpressionIRI{
-        ExpressionIRI {
-            human_lang_code : option::none<String>(),
-            char: b":".to_string(),
-            identifiers_list : vector<String>[],
+    public fun new_from_vecmap( expression_info: &mut VecMap<String, String>) : ExpressionIRI {
+        let mut expr = ExpressionIRI {
+            human_lang_code : b"".to_string(),
+            char: b"@".to_string(),
             content_spec_date : option::none<u64>(),
             authoriality: option::none<String>(),
-            is_current_version : false
+            is_current_version: false,
+            identifier_version_number: option::none(),
+            is_original : false,
+        };
+
+        set_from_dictionary(expression_info, &mut expr);
+
+        return expr
+    }
+
+    public fun new_virtual(lang: String): ExpressionIRI{
+        ExpressionIRI {
+            human_lang_code : lang,
+            char: b":".to_string(),
+            content_spec_date : option::none<u64>(),
+            authoriality: option::none<String>(),
+            is_current_version : false,
+            identifier_version_number: option::none(),
+            is_original: false
         }
     }
 
     // == Setters ==
     public fun set_language(language: String, expression: &mut ExpressionIRI){
-        expression.human_lang_code = option::some(language);
-    }
-   
-    public fun set_identifiers(identifiers_list: vector<String>, expression: &mut ExpressionIRI){
-        expression.identifiers_list = identifiers_list;
+        expression.human_lang_code = language;
     }
    
     public fun set_content_specific_date(date: u64, expression: &mut ExpressionIRI){
@@ -64,45 +79,59 @@ module akn_ontology::expression{
         expression.is_current_version = is_current;
     }
 
+    public fun set_version(val: String, expression: &mut ExpressionIRI){
+        expression.identifier_version_number = option::some(val);
+    }
+
+    #[allow(unused_assignment)]
     public fun set_from_dictionary(expression_properties: &mut VecMap<String, String>, expr: &mut ExpressionIRI) {
         let mut was_at_least_one = false;
-        if(expression_properties.contains(&b"language".to_string())){
+        if(expression_properties.contains(&b"FRBRlanguage".to_string())){
             was_at_least_one = true;
-            let (_key, lang) = expression_properties.remove(&b"language".to_string());
+            let (_key, lang) = expression_properties.remove(&b"FRBRlanguage".to_string());
             set_language(
                 lang, 
                 expr)
         };
-        if(expression_properties.contains(&b"identifiers".to_string())){
+        
+        if(expression_properties.contains(&b"FRBRdate".to_string())){
             was_at_least_one = true;
-            let (_key, ids) = expression_properties.remove(&b"identifiers".to_string());
-            akn_ontology::expression::set_identifiers(
-                vector[ids],
+            let (_key, date) = expression_properties.remove(&b"FRBRdate".to_string());
+            set_content_specific_date(
+                utils::date_time::string_to_ms(date),
                 expr);
         };
-        if(expression_properties.contains(&b"specific_date".to_string())){
+        if(expression_properties.contains(&b"FRBRversionNumber".to_string())){
             was_at_least_one = true;
-            let (_key, date) = expression_properties.remove(&b"specific_date".to_string());
-            akn_ontology::expression::set_content_specific_date(
-                utils::myutils::string_to_u64(&date).extract(),
+            let (_key, val) = expression_properties.remove(&b"FRBRversionNumber".to_string());
+            set_version(val,expr);
+        };
+        if(expression_properties.contains(&b"FRBRauthor".to_string())){
+            was_at_least_one = true;
+            let (_key, auth) = expression_properties.remove(&b"FRBRauthor".to_string());
+            let mut clean_str = akn_ontology::akn_ontology::elaborate_str(option::some(auth), 35);
+            set_authoriality(
+                clean_str.extract(),
                 expr);
         };
-        if(expression_properties.contains(&b"authoriality".to_string())){
-            was_at_least_one = true;
-            let (_key, auth) = expression_properties.remove(&b"authoriality".to_string());
-            let clean_str = utils::myutils::remove_white_spaces(&auth);
-            akn_ontology::expression::set_authoriality(
-                clean_str,
-                expr);
-        };
+
         if(expression_properties.contains(&b"is_current_version".to_string())){
             was_at_least_one = true;
             let (_key, is_current) = expression_properties.remove(&b"is_current_version".to_string());
             akn_ontology::expression::set_is_current_version(
-                utils::myutils::boolean_from_str(&is_current).extract(),
+                utils::myutils::str_to_bool(&is_current).extract(),
                 expr);
         };
-        assert!(was_at_least_one, EWrongExpressionField);
+
+        if(expression_properties.contains(&b"is_original".to_string())){
+            was_at_least_one = true;
+            let (_key, is_current) = expression_properties.remove(&b"is_original".to_string());
+            akn_ontology::expression::set_is_current_version(
+                utils::myutils::str_to_bool(&is_current).extract(),
+                expr);
+        };
+
+        //assert!(was_at_least_one, EWrongExpressionField); -> could be empty
     
     }
 
@@ -112,64 +141,85 @@ module akn_ontology::expression{
         let separator : String = std::string::utf8(b"/");
         //required
         iri.append(separator);
-        let mut is_something_before =false;
-
+        //append lang
+        iri.append(expression.human_lang_code);
+        
         //append if present
-        if(expression.human_lang_code.is_some()){
-            let as_vec = expression.human_lang_code.to_vec();
-            iri.append(as_vec[0]);
-            is_something_before = true;
-        };
-
+        //need flags for the 
+        let mut is_something_before =false;
+        let mut had_at = false;
         //required fields
-        if(!expression.is_current_version){
+        if(!expression.is_current_version || expression.is_original){
             iri.append(expression.char);
+            had_at = true;
             is_something_before = false;
         };
 
-        if(!expression.identifiers_list.is_empty()){
-            iri.append(separator);
-            let comma = b";".to_string();
-            let mut i = 0;
-            let as_vec = expression.identifiers_list;
+        //identifiers
+        let mut is_there_identifiers = false;
+        let comma = b";".to_string();
 
-            while ( i < expression.identifiers_list.length()){
-                iri.append(as_vec[i]);  
-                i = i+1;   
-                if(i < expression.identifiers_list.length()) iri.append(comma);     
-            };
-            
-            is_something_before = true;
-        };
-        
         if(expression.content_spec_date.is_some()){
-            if(is_something_before) iri.append(separator);
+            if(!had_at){
+                iri.append(expression.char);
+                had_at = true;
+            } else if(is_something_before) iri.append(separator);
             let as_vec = expression.content_spec_date.to_vec();
             let date_str = utils::date_time::ms_to_string(as_vec[0]);
             iri.append(date_str);
             is_something_before = true;
+            is_there_identifiers = true;
+        };
+
+        if(expression.identifier_version_number.is_some()){
+            if(!had_at){
+                iri.append(expression.char);
+                had_at = true;
+            } else if(is_something_before && !is_there_identifiers) iri.append(separator);
+            if(is_there_identifiers) iri.append(comma);
+            let as_vec = expression.identifier_version_number.to_vec();
+            iri.append(as_vec[0]);
         };
 
         if(expression.authoriality.is_some()){
-            if(is_something_before) iri.append(separator);
+            if(!had_at)iri.append(expression.char)            
+            else if(is_something_before) iri.append(separator);
             let as_vec = expression.authoriality.to_vec();
             iri.append(as_vec[0]);
         };
         return iri
     }
 
+    public(package) fun get_vecmap(expr : &ExpressionIRI) : VecMap<String, String> {
+        let mut keys = vector[b"FRBRlanguage".to_string(), 
+                                        b"is_current_version".to_string(), 
+                                        b"is_original".to_string()];
+        let mut val : vector<String> = vector[expr.human_lang_code, 
+                                            utils::myutils::bool_to_str(expr.is_current_version), 
+                                            utils::myutils::bool_to_str(expr.is_original)];
+
+        if(expr.content_spec_date.is_some()){
+            keys.push_back(b"FRBRdate".to_string());
+            val.push_back(utils::date_time::ms_to_string((*expr.content_spec_date.borrow())));
+        };
+
+        if(expr.authoriality.is_some()){
+            keys.push_back(b"FRBRauthor".to_string());
+            val.push_back(*expr.authoriality.borrow());
+        };
+
+        if(expr.identifier_version_number.is_some()){
+            keys.push_back(b"FRBRversionNumber".to_string());
+            val.push_back(expr.identifier_version_number.to_vec()[0]);
+        };
+
+        iota::vec_map::from_keys_values(keys, val)
+    }
+
     //getters for test, probably to remove
     public(package) fun human_lang_code(expression: &ExpressionIRI): String{
-        if(expression.human_lang_code.is_some()){
-            let vec = expression.human_lang_code.to_vec();
-            return vec[0]
-        };
-        return b"".to_string()
-    } 
-
-    public(package) fun identifiers_list(expression: &ExpressionIRI): vector<String>{
-        expression.identifiers_list
-    } 
+        return expression.human_lang_code
+    }  
 
     public(package) fun content_spec_date(expression: &ExpressionIRI): String{
         if(expression.content_spec_date.is_some()){

@@ -7,6 +7,7 @@ edition = "2024.beta" # edition = "legacy" to use legacy (pre-2024) Move
 [dependencies]
 utils = {local = "../utils"}
 IotaIdentity = {git = "https://github.com/iotaledger/identity.git", subdir="identity_iota_core/packages/iota_identity", rev="658b6b5656135c69b2908ce33b22fa2f6aa0f031"}
+#rev="658b6b5656135c69b2908ce33b22fa2f6aa0f031"}
 # rev = "7e49c58b826b34c8e2b61842ef13c8de35a0aee8" }
 
 # For remote import, use the `{ git = "...", subdir = "...", rev = "..." }`.

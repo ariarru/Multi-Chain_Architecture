@@ -1,0 +1,389 @@
+
+#[test_only]
+module coordinator::coordinator_tests{
+
+    use intelligible_identity::institutional_entity::Institution;
+    use iota::test_scenario;
+    use std::string::{String};
+    use std::debug::{print};
+    use coordinator::iter::Iter;
+    use coordinator::wrapper::LegislativeDocumentWrapper;
+
+    const BasicSender : address = @0x5311370;
+
+    //ref: https://www.senato.it/show-doc?leg=19&tipodoc=DDLPRES&id=1438999&idoggetto=0&part=ddlpres_ddlpres1&rif=0
+    #[test]
+    fun test_create_iter(){
+        //define scenario
+        let mut scenario_val = test_scenario::begin(BasicSender);
+        let scenario = &mut scenario_val;
+        //define fake clock
+        let clock = iota::clock::create_for_testing(test_scenario::ctx(scenario));
+
+        //definizione persone autorizzate
+        let people : vector<address> = vector[@0xb002, @0xc003];
+
+        //definisco alias
+        let alias = b"S.1295".to_string();
+        //definizione akn_IRI 
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+        let work_v = vector<String>[b"ita".to_string(),b"2025-11-06".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1295".to_string(), b"disgno di legge".to_string()];
+        let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
+        let expr_k = vector<String>[b"FRBRlanguage".to_string()];
+        let expr_v = vector<String>[b"ita".to_string()];
+
+        //altre variabili
+        let teseo = b"REATI INFORMATICI, BASI DI DATI, TUTELA DELLA RISERVATEZZA".to_string();  
+        
+        //definisco transazione per recuperare tutti gli oggetti condivisi
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //definizione institution
+            intelligible_identity::institutional_entity::new(
+                test_scenario::ctx(scenario), 
+                b"Senato".to_string(), 
+                vector<address>[@0xa001, @0xb002, @0xc003]);
+        };
+
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+
+            //devo capire gestione iter
+            coordinator::coordinator::new_iter(
+                test_scenario::ctx(scenario), 
+                &clock, 
+                people,  
+                alias, 
+                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a",
+                b"senatrice (STEFANI)".to_string(), 
+                @0x0000112, 
+                teseo, 
+                object::id_address(&senato), 
+                &mut work_info, 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[], 
+                option::none(),
+                vector<address>[],
+                vector<address>[]);
+
+            //return shared
+            test_scenario::return_shared(senato);
+        };
+        
+        //delete everything
+        clock.destroy_for_testing();
+        test_scenario::end(scenario_val);
+
+    }
+
+
+    #[test]
+    fun test_add_doc_to_iter(){
+        //define scenario
+        let mut scenario_val = test_scenario::begin(BasicSender);
+        let scenario = &mut scenario_val;
+        //define fake clock
+        let clock = iota::clock::create_for_testing(test_scenario::ctx(scenario));
+
+        //definizione persone autorizzate
+        let people : vector<address> = vector[@0xb002, @0xc003];
+
+        //definisco alias
+        let alias = b"S.1279".to_string();
+        let content = b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a";
+        //definizione akn_IRI 
+        let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+        let work_v = vector<String>[b"ita".to_string(), b"2026-01-01".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
+
+        let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
+        let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
+
+        //check corrispondenza work e alias -> dove e quando farlo?
+        //assert!(akn_ontology::work::check_with_alias(&alias, &work));
+        
+        //altre variabili
+        let teseo = b"STATUTI, REGIONI A STATUTO SPECIALE, FRIULI-VENEZIA GIULIA".to_string();  
+        
+        //definisco transazione per recuperare tutti gli oggetti condivisi
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //definizione institution
+            intelligible_identity::institutional_entity::new(
+                test_scenario::ctx(scenario), 
+                b"Senato".to_string(), 
+                vector<address>[@0xa001, @0xb002, @0xc003]);
+        };
+
+        //
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+
+            //devo capire gestione iter
+            coordinator::coordinator::new_iter(
+                test_scenario::ctx(scenario), 
+                &clock, 
+                people, 
+                alias, 
+                content,
+                b"regionale".to_string(), 
+                @0x0000112, 
+                teseo, 
+                object::id_address(&senato), 
+            &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                    &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[], 
+                option::none(),
+                vector<address>[],
+                vector<address>[]);
+
+            //return shared
+            test_scenario::return_shared(senato);
+        };
+
+        //==doc accettato dal senato e reinviato alla camera==
+        //aggiorno il vecchio documento da parte di un utente autorizzato
+         //
+        test_scenario::next_tx(scenario, @0xb002);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+
+            //recupero il documento
+            let mut wrapper = test_scenario::take_shared<LegislativeDocumentWrapper>(scenario);
+            
+            //aggiorno status del wrapper
+            let new_status_senate_doc = coordinator::legislative_document::status_from_string(b"approvato".to_string(), option::none(), option::none(), option::none());
+            coordinator::wrapper::update_status(test_scenario::ctx(scenario), &mut wrapper, new_status_senate_doc);
+
+            //return shared
+            test_scenario::return_shared(wrapper);
+            test_scenario::return_shared(senato);
+        };
+        //definisco transazione per creare la camera come istituzione
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //definizione institution
+            intelligible_identity::institutional_entity::new(
+                test_scenario::ctx(scenario), 
+                b"Camera".to_string(), 
+                vector<address>[@0xc009, @0xc008, @0xc007]);
+        };
+
+        //definisco nuove info documento
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //recupero istituzione
+            let camera = test_scenario::take_shared<Institution>(scenario);
+            //recuper iter
+            let mut iter = test_scenario::take_shared<Iter>(scenario);
+            //recupero genitore -> hard code
+            let wrapper = test_scenario::take_shared<LegislativeDocumentWrapper>(scenario);
+
+            //definizione persone autorizzate
+            let people : vector<address> = vector[@0xc008, @0xc007];
+
+            //definisco alias
+            let alias_c = b"C.976".to_string();
+            //definizione akn_IRI 
+            let work_k= vector<String>[b"FRBRcountry".to_string(),b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-05".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#camera".to_string(), b"976".to_string(), b"disgno di legge".to_string()];
+
+            let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_current_version".to_string()];
+            let expr_v = vector<String>[b"it".to_string(), b"2025-11-05".to_string(), b"main".to_string(), b"#camera".to_string(), b"false".to_string()];
+            
+            //devo capire gestione iter
+            coordinator::coordinator::insert_new_document_into_iter(
+                test_scenario::ctx(scenario), 
+                &clock, 
+                &mut iter, 
+                vector<address>[object::id_address(&wrapper)], 
+                vector<address>[], 
+                people, 
+                alias_c, 
+                b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
+                b"regionale".to_string(), 
+                @0xc009, 
+                teseo, 
+                object::id_address(&camera), 
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                b"in corso".to_string(), 
+                option::none(),
+                vector<address>[],
+                vector<address>[]);
+
+            //return shared
+            test_scenario::return_shared(camera);
+            test_scenario::return_shared(iter);
+            test_scenario::return_shared(wrapper);
+        };
+
+        //test for correct iter
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            let iter = test_scenario::take_shared<Iter>(scenario);
+            print(&iter.print_iter_as_string());
+            test_scenario::return_shared(iter);
+
+        };
+        
+        //delete everything
+        clock.destroy_for_testing();
+        test_scenario::end(scenario_val);
+    }
+
+    #[test]
+    fun test_expression_B(){
+                //define scenario
+        let mut scenario_val = test_scenario::begin(BasicSender);
+        let scenario = &mut scenario_val;
+        //define fake clock
+        let clock = iota::clock::create_for_testing(test_scenario::ctx(scenario));
+
+        //definizione persone autorizzate
+        let people : vector<address> = vector[@0xb002, @0xc003];
+
+        //altre variabili
+        let teseo = b"STATUTI, REGIONI A STATUTO SPECIALE, FRIULI-VENEZIA GIULIA".to_string();  
+        
+        //definisco transazione per recuperare tutti gli oggetti condivisi
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //definizione institution
+            intelligible_identity::institutional_entity::new(
+                test_scenario::ctx(scenario), 
+                b"Senato".to_string(), 
+                vector<address>[@0xa001, @0xb002, @0xc003]);
+        };
+
+        //
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+            
+            //definisco alias
+            let alias = b"S.1279".to_string();
+            //definizione akn_IRI 
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRnumber".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-05".to_string(), b"Ddl".to_string(), b"DDLMESS".to_string(), b"#senato".to_string(), b"1279".to_string(), b"messaggio".to_string()];
+
+            let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(), b"FRBRversionNumber".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
+            let expr_v = vector<String>[b"it".to_string(), b"2025-05-27".to_string(), b"main".to_string(), b"#senato".to_string(), b"true".to_string()];
+
+                    //check corrispondenza work e alias -> dove e quando farlo?
+            //assert!(akn_ontology::work::check_with_alias(&alias, &work));
+            
+            //devo capire gestione iter
+            coordinator::coordinator::new_iter(
+                test_scenario::ctx(scenario), 
+                &clock, 
+                people, 
+                alias,
+                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a", 
+                b"regionale".to_string(),
+                @0x0000112, 
+                teseo,
+                object::id_address(&senato),
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[],
+                option::none(),
+                vector<address>[],
+                vector<address>[]);
+
+            //return shared
+            test_scenario::return_shared(senato);
+        };
+
+        //==doc accettato dal senato e reinviato alla camera==
+        //aggiorno il vecchio documento da parte di un utente autorizzato
+        test_scenario::next_tx(scenario, @0xb002);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+
+            //recupero il documento
+            let mut wrapper = test_scenario::take_shared<LegislativeDocumentWrapper>(scenario);
+            
+            //aggiorno status del wrapper
+            let new_status_senate_doc = coordinator::legislative_document::status_from_string(b"approvato".to_string(), option::none(), option::none(), option::none());
+            coordinator::wrapper::update_status(test_scenario::ctx(scenario), &mut wrapper, new_status_senate_doc);
+
+            //return shared
+            test_scenario::return_shared(wrapper);
+            test_scenario::return_shared(senato);
+        };
+
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            //recupero istituzione
+            let senato = test_scenario::take_shared<Institution>(scenario);
+            //recupero iter
+            let mut iter = test_scenario::take_shared<Iter>(scenario);
+            //recupero il documento
+            let wrapper = test_scenario::take_shared<LegislativeDocumentWrapper>(scenario);
+            
+            //new alias
+            let new_alias = b"S.1279-B".to_string();
+            //definizione akn_IRI 
+            let work_k= vector<String>[b"FRBRcountry".to_string(), b"FRBRdate".to_string(), b"typeOfDoc".to_string(), b"FRBRsubtype".to_string(), b"FRBRauthor".to_string(), b"FRBRname".to_string()];
+            let work_v = vector<String>[b"ita".to_string(), b"2025-11-06".to_string(), b"Ddl".to_string(), b"DDLPRES".to_string(), b"#senato".to_string(), b"1279-B".to_string()];
+
+            let expr_k = vector<String>[b"FRBRlanguage".to_string(), b"FRBRdate".to_string(),b"FRBRauthor".to_string(), b"is_original".to_string()];
+            let expr_v = vector<String>[b"it".to_string(), b"2025-11-06".to_string(), b"#senato".to_string(), b"true".to_string()];     
+
+            //devo capire gestione iter
+            coordinator::coordinator::insert_new_document_into_iter(
+                test_scenario::ctx(scenario), 
+                &clock, 
+                &mut iter, 
+                vector<address>[object::id_address(&wrapper)], 
+                vector<address>[], 
+                people, 
+                new_alias, 
+                b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
+                b"regionale".to_string(), 
+                @0xc009, 
+                teseo, 
+                object::id_address(&senato), 
+                &mut  iota::vec_map::from_keys_values(work_k, work_v), 
+                &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
+                b"in corso".to_string(), 
+                option::none(), 
+                vector<address>[],
+                vector<address>[]
+                );
+
+
+            //return shared
+            test_scenario::return_shared(wrapper);
+            test_scenario::return_shared(iter);
+            test_scenario::return_shared(senato);
+        };
+
+        //test for correct iter
+        test_scenario::next_tx(scenario, BasicSender);
+        {
+            let iter = test_scenario::take_shared<Iter>(scenario);
+            print(&iter.print_iter_as_string());
+            test_scenario::return_shared(iter);
+
+        };
+
+        //delete everything
+        clock.destroy_for_testing();
+        test_scenario::end(scenario_val);
+    }
+
+}

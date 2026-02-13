@@ -10,7 +10,7 @@ module file_manager::file_manager{
     //const ESenderNotAuthorized :u64 = 404;
 
     //==== Constructors ====
-    public fun new_file(ctx: &mut TxContext, clock: &Clock, identity: address){ //da chiamare con --args '0x6'
+    public fun new_file(ctx: &mut TxContext, clock: &Clock, identity: address){
         //crea prima nuova istanza di Contents
         //TODO: creare costruttori anche qui per ogni valore di Contents?
         //Zero Trust

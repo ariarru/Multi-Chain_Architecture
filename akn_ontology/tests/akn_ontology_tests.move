@@ -10,6 +10,7 @@ module akn_ontology::akn_ontology_tests{
     use akn_ontology::expression;
     use akn_ontology::manifestation;
     use akn_ontology::item;
+    use akn_ontology::akn_ontology::elaborate_str;
 
     //const ENotImplemented: u64 = 0;
     const EWrongIRI : u64 = 1;
@@ -113,10 +114,10 @@ module akn_ontology::akn_ontology_tests{
             2, 
             &mut work);
 
-        let expression = expression::new(false);
+        let expression = expression::new(b"eng".to_string(), false, true);
         let iri = expression::get_IRI(&expression, &work);
         //print(&expression::get_IRI(&expression, &work));
-        assert!(iri == b"/akn/sl/act/2004-02-13/2/@".to_string(), EWrongIRI);
+        assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@".to_string(), EWrongIRI);
 
     }
 
@@ -131,13 +132,13 @@ module akn_ontology::akn_ontology_tests{
             2, 
             &mut work);
 
-        let mut expression = expression::new(false);
+        let mut expression = expression::new(b"eng".to_string(),false, false);
         expression::set_content_specific_date(
             1090404000000, 
             &mut expression);
         let iri = &expression::get_IRI(&expression, &work);
         //print(iri);
-        assert!(iri == b"/akn/sl/act/2004-02-13/2/@2004-07-21".to_string(), EWrongIRI);
+        assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@2004-07-21".to_string(), EWrongIRI);
     }
 
     #[test]
@@ -148,29 +149,27 @@ module akn_ontology::akn_ontology_tests{
             1076670000000);
 
         work::set_distinctive_number(
-            2, 
+            18331, 
             &mut work);
 
-        let mut expression = expression::new(false);
+        let mut expression = expression::new(b"esp".to_string(), false, true);
         expression::set_content_specific_date(
             1090404000000, 
             &mut expression);
-        let dates = vector[1260615600000, 1262343600000];
+        let dates = 1260615600000;
 
-        expression::set_identifiers(
-            vector[utils::date_time::ms_to_string(dates[0]), 
-                                    utils::date_time::ms_to_string(dates[1])], 
-            &mut expression);
+        expression::set_content_specific_date(dates,  &mut expression);
+        expression::set_version(b"2010-01-01".to_string(), &mut expression);
         let first_iri = &expression::get_IRI(&expression, &work);
         //print(first_iri);
-        assert!(first_iri == b"/akn/sl/act/2004-02-13/2/@/2009-12-12;2010-01-01/2004-07-21".to_string(), EWrongIRI);
+        assert!(first_iri == b"/akn/sl/act/2004-02-13/18331/esp@2009-12-12;2010-01-01".to_string(), EWrongIRI);
 
         work::set_distinctive_number(
             5, 
             &mut work);
         let second_iri = &expression::get_IRI(&expression, &work);
         //print(second_iri);
-        assert!(second_iri == b"/akn/sl/act/2004-02-13/5/@/2009-12-12;2010-01-01/2004-07-21".to_string(), EWrongIRI)
+        assert!(second_iri == b"/akn/sl/act/2004-02-13/5/esp@2009-12-12;2010-01-01".to_string(), EWrongIRI)
 
     }
 
@@ -189,12 +188,9 @@ module akn_ontology::akn_ontology_tests{
         //print(iri);
         assert!(iri == b"/akn/sl/act/2004-02-13/2".to_string(), EWrongIRI);
 
-        let mut expression = expression::new_virtual();
+        let mut expression = expression::new_virtual(b"eng".to_string());
         expression::set_content_specific_date(
             1167649200000, 
-            &mut expression);
-        expression::set_language(
-            b"eng".to_string(), 
             &mut expression);
 
         let first_iri = &expression::get_IRI(&expression, &work);
@@ -213,10 +209,7 @@ module akn_ontology::akn_ontology_tests{
         //print(changed_number);
         assert!(changed_number == b"/akn/ch/act/2009-05-09/432".to_string(), EWrongIRI);
 
-        let mut expression2 = expression::new_virtual();
-        expression::set_language(
-            b"deu".to_string(), 
-            &mut expression2);
+        let expression2 = expression::new_virtual(b"deu".to_string());
 
         let changed_expr = &expression::get_IRI(&expression2, &work2);
         //print(changed_expr);
@@ -237,10 +230,7 @@ module akn_ontology::akn_ontology_tests{
             2, 
             &mut work);
 
-        let mut expression = expression::new(true);
-        akn_ontology::expression::set_language(
-            b"eng".to_string(), 
-            &mut expression);
+        let expression = expression::new(b"eng".to_string(), true, false);
         let manifestation = manifestation::new(
             b"pdf".to_string());
 
@@ -263,10 +253,7 @@ module akn_ontology::akn_ontology_tests{
             2, 
             &mut work);
 
-        let mut expression = expression::new(true);
-        akn_ontology::expression::set_language(
-            b"eng".to_string(), 
-            &mut expression);
+        let mut expression = expression::new(b"eng".to_string(), true, false);
         akn_ontology::expression::set_content_specific_date(
                 1090404000000,
                 &mut expression
@@ -290,6 +277,12 @@ module akn_ontology::akn_ontology_tests{
         assert!(iri == b"/akn/sl/act/2004-02-13/2/eng@2004-07-21/CIRSFID/2011-07-15.akn".to_string(), EWrongIRI);
     }
 
-    
+    #[test]
+    fun test_elab_function(){
+        let s = b"#sentiamo".to_string();
+        let r = elaborate_str(option::some(s), 35);
+        //print(r.borrow());
+        assert!(utils::myutils::equals(&b"sentiamo".to_string(), r.borrow()));
+    }
 }
 
