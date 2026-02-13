@@ -62,13 +62,13 @@ module manage_documents::manage_documents_tests {
             let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
             let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                test_scenario::ctx(scenario),
                 &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
                 &mut work_info,
                 &mut empty_vec_map,
+                test_scenario::ctx(scenario)
                 );
         };
 
@@ -111,13 +111,13 @@ module manage_documents::manage_documents_tests {
             let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string()];
             let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                test_scenario::ctx(scenario),
                 &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
                 &mut work_info,
                 &mut empty_vec_map,
+                test_scenario::ctx(scenario)
                 );
         };
 
@@ -158,13 +158,13 @@ module manage_documents::manage_documents_tests {
             let work_v = vector<String>[b"it".to_string(), b"draft".to_string(), b"2025-07-11".to_string(), b"1111".to_string()];
             let mut work_info = iota::vec_map::from_keys_values(work_k, work_v);
             manage_documents::manage_documents::create_document(
-                test_scenario::ctx(scenario),
                 &clock, 
                 hash_doc, 
                 people,
                 b"S.1111".to_string(), 
                 &mut work_info,
                 &mut empty_vec_map,
+                test_scenario::ctx(scenario)
                 );
         };
 
@@ -229,7 +229,6 @@ module manage_documents::manage_documents_tests {
 
      #[test]
     fun test_publish_success() {
-        use intelligible_identity::intelligible_identity;
 
         let admin = @0xA151;
         let iter_addr = @0x1234;
@@ -261,13 +260,13 @@ module manage_documents::manage_documents_tests {
         let vec_people = vector<address>[first_allowed.to_address()];
 
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
         );
 
         test_scenario::next_tx(scenario, first_allowed.to_address());
@@ -277,11 +276,11 @@ module manage_documents::manage_documents_tests {
             let publish_allowed_people = vector<address>[admin, first_allowed.to_address()];
             
             manage_documents::manage_documents::publish(
-                test_scenario::ctx(scenario),
                 &mut wrapper,
                 publish_allowed_people,
                 iter_addr,
-                keynoter_addr
+                keynoter_addr,
+                test_scenario::ctx(scenario)
             );
 
             test_scenario::return_shared(wrapper);
@@ -293,7 +292,6 @@ module manage_documents::manage_documents_tests {
 
     #[test, expected_failure(abort_code = ::manage_documents::manage_documents::EAccessNotAllowed)]
     fun test_publish_unauthorized() {
-        use intelligible_identity::intelligible_identity;
         let admin = @0xA151;
         let eve = @0xE6E;
         let iter_addr = @0x1234;
@@ -325,13 +323,13 @@ module manage_documents::manage_documents_tests {
         let vec_people = vector<address>[first_allowed.to_address()];
 
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
         );
 
         test_scenario::next_tx(scenario, eve);
@@ -341,11 +339,11 @@ module manage_documents::manage_documents_tests {
             let publish_allowed_people = vector<address>[admin, first_allowed.to_address()];
             
             manage_documents::manage_documents::publish(
-                test_scenario::ctx(scenario),
                 &mut wrapper,
                 publish_allowed_people,
                 iter_addr,
-                keynoter_addr
+                keynoter_addr,
+                test_scenario::ctx(scenario)
             );
 
             test_scenario::return_shared(wrapper);

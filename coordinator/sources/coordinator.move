@@ -11,20 +11,26 @@ module coordinator::coordinator{
 
     //TODO: fix institution: when is it declared as address, where do I get that from?
     //create a new document, its representation and a new iter to track it
-    public fun new_iter(ctx: &mut TxContext, clock: &Clock, opt_parent: Option<vector<address>>, 
-                    opt_children: Option<vector<address>>, allowed_people: vector<address>,
-                    alias: String, document_hash: vector<u8>,
-                    iniziativa: String, keynoter: address, classification: String, 
+    public fun new_iter(clock: &Clock, 
+                    allowed_people: vector<address>,alias: String, 
+                    document_hash: vector<u8>, iniziativa: String, 
+                    keynoter: address, classification: String, 
                     institution: address, 
                     work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>,
-                    status: String, opt_dossier: Option<Dossier>, 
-                    info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){ 
+                    status: String, opt_parent: vector<address>, 
+                    opt_children: vector<address>, opt_dossier: Option<Dossier>, 
+                    info_stralcio:vector<address>, info_accorpamento: vector<address>, ctx: &mut TxContext){ 
         
+        let stralcio = if(info_stralcio.length() < 1) option::none() else option::some(info_stralcio);
+        let accorp = if(info_accorpamento.length() < 1) option::none() else option::some(info_accorpamento);
+
         //zero: check status string and convert to Status enum
         let status_enum = coordinator::legislative_document::status_from_string(status, 
                                                                                 opt_dossier,
-                                                                                info_stralcio, 
-                                                                                info_accorpamento);
+                                                                                stralcio, 
+                                                                                accorp);
+
+
         //compoents for akn iri
         let work = akn_ontology::work::new_from_vecmap(work_info);
         let expression = akn_ontology::expression::new_from_vecmap(expr_info);
@@ -52,31 +58,32 @@ module coordinator::coordinator{
         //get the IRI
         let akn_IRI = legislative_doc.akn_IRI();
 
+        let parent = if(opt_parent.length() < 1) option::none() else option::some(opt_parent);
+        let children = if(opt_children.length() < 1) option::none() else option::some(opt_children);
         //then wrapper
         coordinator::wrapper::new(
             ctx,
             legislative_doc, 
             allowed_people, 
-            opt_parent, 
-            opt_children, 
+            parent, 
+            children, 
             iter_addr
         );
 
         convert::new_event_on_coordinator(object::id_from_address(iter_addr), 
                                         alias, 
                                         akn_IRI, 
-                                        opt_parent);
+                                        parent);
 
     }
 
     //mainly for tests
-    public fun new_simple_iter(ctx: &mut TxContext, clock: &Clock, allowed_people: vector<address>,
-                    opt_parent: Option<vector<address>>,
+    public fun new_simple_iter(clock: &Clock, allowed_people: vector<address>,
                     alias: String, document_hash: vector<u8>,
                     iniziativa: String, keynoter: address, classification: String, 
                     institution: address, 
                     work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>,
-                    status: String){ 
+                    status: String, opt_parent: vector<address>, ctx: &mut TxContext){ 
         
         //zero: check status string and convert to Status enum
         let status_enum = coordinator::legislative_document::status_from_string(status, 
@@ -110,12 +117,13 @@ module coordinator::coordinator{
         //get the IRI
         let akn_IRI = legislative_doc.akn_IRI();
 
+        let parent = if(opt_parent.length() <1) option::none() else option::some(opt_parent);
         //then wrapper
         coordinator::wrapper::new(
             ctx,
             legislative_doc, 
             allowed_people, 
-            opt_parent, 
+            parent, 
             option::none(), 
             iter_addr
         );
@@ -123,32 +131,36 @@ module coordinator::coordinator{
         convert::new_event_on_coordinator(object::id_from_address(iter_addr), 
                                         alias, 
                                         akn_IRI, 
-                                        opt_parent);
+                                        parent);
 
     }
 
 
     const EMissinReference : u64 = 748347;
     //update of the iter
-    public fun insert_new_document_into_iter(ctx: &mut TxContext, clock: &Clock, iter: &mut Iter,
-                    opt_parent: Option<vector<address>>, opt_children: Option<vector<address>>, 
+    public fun insert_new_document_into_iter(clock: &Clock, iter: &mut Iter,
+                    opt_parent: vector<address>, opt_children: vector<address>, 
                     allowed_people: vector<address>, alias: String, new_doc_hash: vector<u8>,
                     iniziativa: String, 
                     keynoter: address, classification: String, institution: address, 
                     work_info: &mut VecMap<String, String>, expr_info: &mut VecMap<String, String>,
                     status: String, opt_dossier: Option<Dossier>, 
-                    info_stralcio: Option<vector<address>>, info_accorpamento: Option<vector<address>>){
+                    info_stralcio: vector<address>, info_accorpamento: vector<address>, ctx: &mut TxContext){
         
         //assert has parent
-        assert!(option::is_some_and!(&opt_parent, |v | v.length() > 0 ), EMissinReference);
-
+        assert!(opt_parent.length() >= 1, EMissinReference);
         //TODO: insert check for authority -> might have problem with bridge
+
+        let p = if(opt_parent.length() < 1) option::none() else option::some(opt_parent);
+        let c = if(opt_children.length() < 1) option::none() else option::some(opt_children);
+        let s = if(info_stralcio.length() < 1) option::none() else option::some(info_stralcio);
+        let a = if(info_accorpamento.length() < 1) option::none() else option::some(info_accorpamento);
         
         //check status string and convert to Status enum
         let status_enum = coordinator::legislative_document::status_from_string(status, 
                                                                                 opt_dossier,
-                                                                                info_stralcio, 
-                                                                                info_accorpamento);
+                                                                                s,
+                                                                                a);
         //compoents for akn iri
         let work = akn_ontology::work::new_from_vecmap(work_info);
         let expression = akn_ontology::expression::new_from_vecmap(expr_info);
@@ -177,8 +189,8 @@ module coordinator::coordinator{
             ctx,
             legislative_doc, 
             allowed_people, 
-            opt_parent, 
-            opt_children, 
+            p, 
+            c, 
             coordinator::iter::get_address(iter)
         );
 

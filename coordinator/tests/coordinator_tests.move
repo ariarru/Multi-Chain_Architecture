@@ -54,9 +54,7 @@ module coordinator::coordinator_tests{
             coordinator::coordinator::new_iter(
                 test_scenario::ctx(scenario), 
                 &clock, 
-                option::none(), 
-                option::none(), 
-                people, 
+                people,  
                 alias, 
                 b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a",
                 b"senatrice (STEFANI)".to_string(), 
@@ -66,9 +64,11 @@ module coordinator::coordinator_tests{
                 &mut work_info, 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
                 b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[], 
                 option::none(),
-                option::none(), 
-                option::none());
+                vector<address>[],
+                vector<address>[]);
 
             //return shared
             test_scenario::return_shared(senato);
@@ -128,8 +128,6 @@ module coordinator::coordinator_tests{
             coordinator::coordinator::new_iter(
                 test_scenario::ctx(scenario), 
                 &clock, 
-                option::none(), 
-                option::none(), 
                 people, 
                 alias, 
                 content,
@@ -140,9 +138,11 @@ module coordinator::coordinator_tests{
             &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                     &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
                 b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[], 
                 option::none(),
-                option::none(), 
-                option::none());
+                vector<address>[],
+                vector<address>[]);
 
             //return shared
             test_scenario::return_shared(senato);
@@ -204,8 +204,8 @@ module coordinator::coordinator_tests{
                 test_scenario::ctx(scenario), 
                 &clock, 
                 &mut iter, 
-                option::some(vector<address>[object::id_address(&wrapper)]), 
-                option::none(), 
+                vector<address>[object::id_address(&wrapper)], 
+                vector<address>[], 
                 people, 
                 alias_c, 
                 b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
@@ -216,9 +216,9 @@ module coordinator::coordinator_tests{
                 &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
                 b"in corso".to_string(), 
-                option::none(), 
-                option::none(), 
-                option::none());
+                option::none(),
+                vector<address>[],
+                vector<address>[]);
 
             //return shared
             test_scenario::return_shared(camera);
@@ -286,21 +286,21 @@ module coordinator::coordinator_tests{
             coordinator::coordinator::new_iter(
                 test_scenario::ctx(scenario), 
                 &clock, 
-                option::none(), 
-                option::none(), 
                 people, 
-                alias, 
-                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a",
-                b"regionale".to_string(), 
+                alias,
+                b"438e3f9154df16eca7b3fed7db02576d9822861578e724d9686d558193e8d22a", 
+                b"regionale".to_string(),
                 @0x0000112, 
-                teseo, 
-                object::id_address(&senato), 
+                teseo,
+                object::id_address(&senato),
                 &mut  iota::vec_map::from_keys_values(work_k, work_v), 
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
                 b"in corso".to_string(), 
+                vector<address>[],
+                vector<address>[],
                 option::none(),
-                option::none(), 
-                option::none());
+                vector<address>[],
+                vector<address>[]);
 
             //return shared
             test_scenario::return_shared(senato);
@@ -348,8 +348,8 @@ module coordinator::coordinator_tests{
                 test_scenario::ctx(scenario), 
                 &clock, 
                 &mut iter, 
-                option::some(vector<address>[object::id_address(&wrapper)]), 
-                option::none(), 
+                vector<address>[object::id_address(&wrapper)], 
+                vector<address>[], 
                 people, 
                 new_alias, 
                 b"40076d7361d682fa970e8b8292fb51c89dfe6d22a2385d750ca0a5c15683bf33",
@@ -361,8 +361,9 @@ module coordinator::coordinator_tests{
                 &mut iota::vec_map::from_keys_values(expr_k, expr_v), 
                 b"in corso".to_string(), 
                 option::none(), 
-                option::none(), 
-                option::none());
+                vector<address>[],
+                vector<address>[]
+                );
 
 
             //return shared

@@ -23,9 +23,8 @@ module manage_documents::document{
     }
 
     // === Constructors ===
-    public(package) fun new(ctx: &mut TxContext, 
-                                identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
+    public(package) fun new(identificativo: String, document_hash: vector<u8>,
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI, ctx: &mut TxContext) : Document {  
         //assert compliance work and alias
         assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
         
@@ -46,9 +45,9 @@ module manage_documents::document{
             akn_id: akn,
         }
     }
-    public(package) fun new_version(ctx: &mut TxContext, 
+    public(package) fun new_version(
                                 identificativo: String, document_hash: vector<u8>,
-                                akn_work: WorkIRI, akn_expression: ExpressionIRI) : Document {  
+                                akn_work: WorkIRI, akn_expression: ExpressionIRI, ctx: &mut TxContext) : Document {  
         //assert compliance work and alias
         assert!(akn_ontology::work::check_with_alias(&identificativo, &akn_work), EAliasNotCompliant);
         

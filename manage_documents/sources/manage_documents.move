@@ -19,21 +19,21 @@ module manage_documents::manage_documents {
     const EWrongDocImplementation : u64 = 405;
 
     // == Create a new Document ==
-    public fun create_document(ctx : &mut TxContext,
-                            clock: &Clock, 
+    public fun create_document(clock: &Clock, 
                             document_hash: vector<u8>,
                             allowed_people : vector<address>,
                             alias: String,
                             work_properties: &mut VecMap<String, String>,
-                            expression_properties: &mut VecMap<String, String>
+                            expression_properties: &mut VecMap<String, String>,
+                            ctx : &mut TxContext
                             ){
 
-        let doc = manage_documents::document::new(
-            ctx, 
+        let doc = manage_documents::document::new( 
             alias, 
             document_hash, 
             akn_ontology::work::new_from_vecmap(work_properties), 
-            akn_ontology::expression::new_from_vecmap(expression_properties));
+            akn_ontology::expression::new_from_vecmap(expression_properties),
+            ctx);
 
         //create and share bundle
         manage_documents::bundle::new_bundle(
@@ -71,7 +71,7 @@ module manage_documents::manage_documents {
                                 document_hash: vector<u8>, new_alias: Option<String>, //Document info
                                 country_name : String,  type_of_doc: String, clock: &Clock, //Work info
                                 expression_properties: &mut VecMap<String, String>, //Expression info
-                                ctx: &mut TxContext,){ 
+                                ctx: &mut TxContext){ 
         
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);
@@ -106,11 +106,11 @@ module manage_documents::manage_documents {
         };
 
         let new_doc = manage_documents::document::new_version(
-            ctx,
             identifier,
             document_hash,
             workIRI,
-            expressionIRI
+            expressionIRI,
+            ctx
         );    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
@@ -128,7 +128,7 @@ module manage_documents::manage_documents {
                                 work_properties: &mut VecMap<String, String>, //Work info
                                 clock: &Clock, 
                                 expression_properties: &mut VecMap<String, String>, //Expression info
-                                ctx: &mut TxContext,){ 
+                                ctx: &mut TxContext){ 
         
         //prendo colui che vuole invocare il metodo
         let sender = tx_context::sender(ctx);
@@ -146,11 +146,11 @@ module manage_documents::manage_documents {
         if(new_alias.is_some()) identifier = *new_alias.borrow();
 
         let new_doc = manage_documents::document::new_version(
-            ctx,
             identifier,
             document_hash,
             workIRI,
-            expressionIRI
+            expressionIRI,
+            ctx
         );    
         //se tutto ok allora creo nuovo wrapper
         manage_documents::bundle::new_bundle(
@@ -162,9 +162,10 @@ module manage_documents::manage_documents {
     }
 
     //Send the document to the second layer
-    public fun publish(ctx: &mut TxContext, docWrapper: &mut DocumentWrapper, 
+    public fun publish(docWrapper: &mut DocumentWrapper, 
                         allowed_people: vector<address>, 
-                        iter: address, keynoter: address){ //necessarie per l'iter
+                        iter: address, keynoter: address, //necessarie per l'iter
+                        ctx: &mut TxContext){ 
         //Zero Trust Policy
         let sender = tx_context::sender(ctx);
         assert!(manage_documents::bundle::is_allowed(docWrapper, &sender), EAccessNotAllowed);        
@@ -218,13 +219,13 @@ module manage_documents::manage_documents {
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
             );
 
        
@@ -285,13 +286,13 @@ module manage_documents::manage_documents {
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario)
             );
        
         //test to request access
@@ -357,13 +358,14 @@ module manage_documents::manage_documents {
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario),
+
             );
 
         
@@ -429,13 +431,13 @@ module manage_documents::manage_documents {
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario),
             );
         //test to request access
         test_scenario::next_tx(
@@ -516,13 +518,13 @@ module manage_documents::manage_documents {
         let vec_people = vector<address>[first_allowed.to_address()];
         //create and share document
         manage_documents::manage_documents::create_document(
-            test_scenario::ctx(scenario),
             &clock, 
             b"b954cfb5c7902967b03b3a830201114a0f6005fe0e01009dfd4c765ef34df1cb", 
             vec_people, 
             b"C.123".to_string(), 
             &mut work_info,
             &mut empty_vec_map, 
+            test_scenario::ctx(scenario),
             );
             
         //test to request access
