@@ -27,5 +27,5 @@ jobs:
           git config user.name "mirror-ari"
           git config user.email "mirror-ari@users.noreply.github.com"
 
-          git remote add public-repo https://x-access-token:${{env.PAT_TOKEN}}@github.com/${{env.OWNER}}/${{env.PUBLIC_REPO}}
-          git push public-repo main |
+          git remote add public-repo https://x-access-token:${{ env.PAT_TOKEN }}@github.com/${{ env.OWNER }}/${{ env.PUBLIC_REPO }}.git
+          git push public-repo main
