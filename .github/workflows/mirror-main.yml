@@ -1,0 +1,31 @@
+name: Mirror main to public repo
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+
+env: 
+  PAT_TOKEN: ${{secrets.PAT_TOKEN}}
+  PUBLIC_REPO: Multi-Chain_Architecture
+  OWNER: ${{github.repository_owner}}
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push to public repo
+        run: |
+          git config user.name "mirror-ari"
+          git config user.email "mirror-ari@users.noreply.github.com"
+
+          git remote add public-repo https://x-access-token:${{env.PAT_TOKEN}}@github.com/${{env.OWNER}}/${{env.PUBLIC_REPO}}
+          git push public-repo main |
