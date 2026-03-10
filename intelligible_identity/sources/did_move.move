@@ -1,8 +1,6 @@
-// L'idea è creare un corrispettivo del DID Document addsress
+// L'idea è creare un corrispettivo del DID Document address
 // controllare qui che sia corretto ed eventualmente 
 // produrne una sorta di interfaccia da utilizzare nei documenti
-// indirizzo base did document:
-// did:iota:[network]:0x[64 caratteri esadecimali]
 #[allow(unused_use, unused_field)]
 module intelligible_identity::did_move{
 
