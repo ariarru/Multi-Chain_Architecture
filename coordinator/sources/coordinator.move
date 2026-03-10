@@ -9,7 +9,6 @@ module coordinator::coordinator{
     use convert::convert;
     use iota::vec_map::{VecMap};
 
-    //TODO: fix institution: when is it declared as address, where do I get that from?
     //create a new document, its representation and a new iter to track it
     public fun new_iter(clock: &Clock, 
                     allowed_people: vector<address>,alias: String, 
@@ -149,7 +148,7 @@ module coordinator::coordinator{
         
         //assert has parent
         assert!(opt_parent.length() >= 1, EMissinReference);
-        //TODO: insert check for authority -> might have problem with bridge
+        //TODO: insert check for authority 
 
         let p = if(opt_parent.length() < 1) option::none() else option::some(opt_parent);
         let c = if(opt_children.length() < 1) option::none() else option::some(opt_children);

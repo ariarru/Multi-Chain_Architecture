@@ -1,9 +1,4 @@
-/*
-Vettore di documenti astratti
-
-=> Documento astratto: ha alias, stato e data 
-*/
-
+//Main iter entity
 module coordinator::iter{
     
     use coordinator::legislative_document::{DocsInfo};    

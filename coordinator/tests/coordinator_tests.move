@@ -52,7 +52,6 @@ module coordinator::coordinator_tests{
 
             //devo capire gestione iter
             coordinator::coordinator::new_iter(
-                test_scenario::ctx(scenario), 
                 &clock, 
                 people,  
                 alias, 
@@ -68,7 +67,8 @@ module coordinator::coordinator_tests{
                 vector<address>[], 
                 option::none(),
                 vector<address>[],
-                vector<address>[]);
+                vector<address>[],
+                test_scenario::ctx(scenario));
 
             //return shared
             test_scenario::return_shared(senato);
@@ -126,7 +126,6 @@ module coordinator::coordinator_tests{
 
             //devo capire gestione iter
             coordinator::coordinator::new_iter(
-                test_scenario::ctx(scenario), 
                 &clock, 
                 people, 
                 alias, 
@@ -142,7 +141,8 @@ module coordinator::coordinator_tests{
                 vector<address>[], 
                 option::none(),
                 vector<address>[],
-                vector<address>[]);
+                vector<address>[],
+                test_scenario::ctx(scenario));
 
             //return shared
             test_scenario::return_shared(senato);
@@ -201,7 +201,6 @@ module coordinator::coordinator_tests{
             
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
-                test_scenario::ctx(scenario), 
                 &clock, 
                 &mut iter, 
                 vector<address>[object::id_address(&wrapper)], 
@@ -218,7 +217,8 @@ module coordinator::coordinator_tests{
                 b"in corso".to_string(), 
                 option::none(),
                 vector<address>[],
-                vector<address>[]);
+                vector<address>[],
+                test_scenario::ctx(scenario));
 
             //return shared
             test_scenario::return_shared(camera);
@@ -284,7 +284,6 @@ module coordinator::coordinator_tests{
             
             //devo capire gestione iter
             coordinator::coordinator::new_iter(
-                test_scenario::ctx(scenario), 
                 &clock, 
                 people, 
                 alias,
@@ -300,7 +299,8 @@ module coordinator::coordinator_tests{
                 vector<address>[],
                 option::none(),
                 vector<address>[],
-                vector<address>[]);
+                vector<address>[],
+                test_scenario::ctx(scenario));
 
             //return shared
             test_scenario::return_shared(senato);
@@ -345,7 +345,6 @@ module coordinator::coordinator_tests{
 
             //devo capire gestione iter
             coordinator::coordinator::insert_new_document_into_iter(
-                test_scenario::ctx(scenario), 
                 &clock, 
                 &mut iter, 
                 vector<address>[object::id_address(&wrapper)], 
@@ -362,8 +361,8 @@ module coordinator::coordinator_tests{
                 b"in corso".to_string(), 
                 option::none(), 
                 vector<address>[],
-                vector<address>[]
-                );
+                vector<address>[],
+                test_scenario::ctx(scenario));
 
 
             //return shared

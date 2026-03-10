@@ -30,7 +30,7 @@ module publication::official_document{
     // === Constructors ===
     public fun new(ctx: &mut TxContext) : OfficialDocument {
         OfficialDocument{
-
+            //TODO: complete
         }
     }
 

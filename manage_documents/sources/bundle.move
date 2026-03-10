@@ -18,32 +18,8 @@ module manage_documents::bundle{
     // vector of the addresses allowed to interact with the document
     public fun new_bundle(ctx: &mut TxContext, document: Document, 
                           people: vector<address>, doc_parent: Option<address>){
-        //TODO: verify - I am not sure we can create a vector of Identities
-        //maybe I could create an intelligible_identities just to wrap the identities? or like an extension for them?
-        /*let mut people_addresses = vector<address>[];
-            let mut i = 0;
-            let length = people.length();
-            while(i < length){
-                people_addresses.push_back(check_identity(&people[i]));
-                i = i+1;
-            };*/
-        //crea una funzione dentro il modulo dell'identità che 
-        // prende in input una identità e mi ritorna una vecmap con 
-        // una sorta di tag che mi permette di definire che quella sia la 
-        // giusta identità,
-        // poi invio a questa funzione il vettore di quella struct
-        // e qui salvo solo gli address
-        /*
-        TODO: verify if the implementation before is correct
-        let mut people_addresses = vector<address>[];
-        let mut i = 0;
-        let length = people.length();
-        while(i < length){
-            people_addresses.push_back(
-                people[i]);
-            i = i+1;
-        };
-        */
+        
+        //TODO: insert off-chain check each address is type Identity
         
         let instance : DocumentWrapper = DocumentWrapper {
                     id: object::new(ctx),
